@@ -3,7 +3,7 @@ import { createMemoryHistory } from 'vue-router'
 import { createSite } from './app'
 import { ENTRIES } from './docs/catalogue'
 import { SITE } from './docs/ui'
-import { headOf } from './router/head'
+import { headOf, tagsOf } from './router/head'
 import { LANGS, type PageName, PATHS, pathTo } from './router/pages'
 
 /* Entrée du pré-rendu (scripts/prerender.ts) */
@@ -27,5 +27,6 @@ export async function render(path: string) {
   if (route.meta.sources === null) throw new Error(`Code source introuvable : ${path}`)
   const context: { modules?: Set<string> } = {}
   const html = await renderToString(app, context)
-  return { html, head: headOf(route), modules: [...(context.modules ?? [])] }
+  const head = headOf(route)
+  return { html, head, tags: tagsOf(head), modules: [...(context.modules ?? [])] }
 }

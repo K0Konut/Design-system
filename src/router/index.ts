@@ -47,14 +47,14 @@ export function createSiteRouter(history: RouterHistory) {
     history,
     routes,
     // Vers une ancre : sous l'en-tête fixe (scroll-padding-top, base.css), que le routeur ignore sinon
-    scrollBehavior: (to, _from, saved) =>
-      saved ??
-      (to.hash
-        ? {
-            el: to.hash,
-            top: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0,
-          }
-        : { top: 0 }),
+    scrollBehavior: (to, from, saved) => {
+      if (saved) return saved
+      // Page pré-rendue déjà défilée, par le visiteur ou par son ancre, avant l'arrivée du JavaScript
+      if (!from.matched.length && scrollY) return false
+      if (!to.hash) return { top: 0 }
+      const { scrollPaddingTop } = getComputedStyle(document.documentElement)
+      return { el: to.hash, top: parseFloat(scrollPaddingTop) || 0 }
+    },
   })
   // Le code d'un composant est prêt avant sa page : le HTML pré-rendu le contient, le navigateur part du même
   router.beforeResolve(async (to) => {
