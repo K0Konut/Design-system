@@ -16,7 +16,8 @@ const { lang, t, tr } = useSite()
 
 const fond = ref(props.entry.fond)
 const frame = ref<HTMLIFrameElement>()
-const height = ref(0)
+/** Hauteur de la démo ; 14rem au départ, le minimum que DemoPage lui donne */
+const height = ref(224)
 
 /* Une démo `wide` a une mise en page de bureau que la colonne, souvent plus étroite que 1024 px, ne montrerait
    jamais : l'iframe garde DESKTOP px et on la réduit. Sur un petit écran, elle montre la version mobile. */
@@ -49,7 +50,10 @@ function onMessage(event: MessageEvent<PreviewMessage>) {
 const noWebgl = ref(false)
 onMounted(() => {
   addEventListener('message', onMessage)
-  observer = new ResizeObserver(([e]) => (width.value = e?.contentRect.width ?? 0))
+  observer = new ResizeObserver(([e]) => {
+    // 0 : l'onglet Code cache l'aperçu, qui doit rester en vie
+    if (e?.contentRect.width) width.value = e.contentRect.width
+  })
   if (stage.value) observer.observe(stage.value)
   if (!props.entry.webgl) return
   const gl = document.createElement('canvas').getContext('webgl2')
@@ -83,8 +87,10 @@ onBeforeUnmount(() => {
     </div>
     <p v-if="noWebgl" class="note">{{ t('noWebgl') }}</p>
     <div ref="stage" class="stage" :style="{ height: `${shown}px` }">
+      <!-- key : recréée plutôt que redirigée, sinon chaque bascule ajoute une étape au bouton Précédent -->
       <iframe
         v-if="width"
+        :key="src"
         ref="frame"
         :class="`fond-${fond}`"
         :src="src"
@@ -144,7 +150,6 @@ onBeforeUnmount(() => {
   font-size: var(--text-sm);
 }
 .stage {
-  min-height: 14rem;
   overflow: hidden;
 }
 iframe {

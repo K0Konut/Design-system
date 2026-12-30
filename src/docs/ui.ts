@@ -47,6 +47,12 @@ export const UI = {
     'Copie impossible : sélectionne le code et copie-le à la main.',
     'Copying failed: select the code and copy it by hand.',
   ),
+  copyBlocked: l('Copie impossible', 'Copying failed'),
+  loadFailed: l(
+    'Ce fichier n’a pas pu être chargé. Recharge la page pour réessayer.',
+    'This file could not be loaded. Reload the page to try again.',
+  ),
+  reload: l('Recharger', 'Reload'),
   usage: l('Utilisation', 'Usage'),
   source: l('Source', 'Source'),
 

@@ -145,7 +145,7 @@ dialog::backdrop {
   font-weight: var(--weight-bold);
 }
 @media (max-width: 1023px) {
-  .wide {
+  .main > .wide {
     display: none;
   }
 }
@@ -160,6 +160,16 @@ dialog::backdrop {
   }
   .main > a {
     padding-inline: 0;
+  }
+}
+/* Très petit écran : le symbole seul ; le nom reste lu par les lecteurs d'écran */
+@media (max-width: 379px) {
+  .home :deep(.logo > span) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 </style>

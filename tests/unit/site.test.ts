@@ -63,4 +63,5 @@ it('construit les adresses des deux langues', () => {
   expect(pathTo('composants', 'en', 'letter-reveal')).toBe('/en/components/letter-reveal')
   expect(langOf('/en')).toBe('en')
   expect(langOf('/enfin')).toBe('fr')
+  expect(langOf('/apercu/en/letter-reveal')).toBe('en')
 })

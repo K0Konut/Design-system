@@ -13,7 +13,7 @@ export const PATHS = {
 } satisfies Record<string, Localized>
 export type PageName = keyof typeof PATHS
 
-export const langOf = (path: string): Lang => (/^\/en(\/|$)/.test(path) ? 'en' : 'fr')
+export const langOf = (path: string): Lang => (/^\/(apercu\/)?en(\/|$)/.test(path) ? 'en' : 'fr')
 
 /** Adresse d'une page ; avec un slug, celle d'un composant */
 export const pathTo = (page: PageName, lang: Lang, slug?: string) =>
