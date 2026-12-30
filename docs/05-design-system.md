@@ -101,6 +101,10 @@ Les 26 briques, rangées par famille. « Briques » : autres fichiers de `src/` 
 | `StickyToc` | — | — | — |
 | `NextLink` | `useLink`, `BaseIcon`, `icons` | vue-router (facultatif) | Page d'un composant (précédent / suivant) |
 | `BaseTabs` | — | — | Page d'un composant (Aperçu / Code) |
+| `BaseModal` | `BaseIcon`, `icons` | — | — |
+| `BaseTooltip` | — | — | — |
+| `BaseAccordion` | `BaseIcon`, `icons` | — | — |
+| `BaseToast` | `BaseIcon`, `icons` | — | — |
 
 ### Formulaires
 
@@ -255,3 +259,18 @@ Sept briques de plus et `BaseTabs` : le catalogue passe de 26 à 34. `BaseSwitch
 | Mouvement | La poignée du curseur grossit quand on la tient (`--grab-scale`), la coche et le point apparaissent ; fondus seuls en animations réduites |
 
 Ajouts au socle : tokens `--disabled-opacity` et `--grab-scale`, icône `chevron-down`, `color-scheme` selon le fond (le calendrier du navigateur reste visible sur les fonds clairs).
+
+---
+
+## 11. Modale, infobulle, accordéon, notification
+
+Quatre briques de plus dans la famille Composants : le catalogue passe à 38.
+
+| Composant | Choix |
+|---|---|
+| `BaseModal` | `<dialog>` natif : focus gardé dedans puis rendu, Échap, voile. `v-model` porte l'ouverture |
+| `BaseTooltip` | Survol et focus ; passe dessous si la place manque au-dessus, et reste dans la fenêtre |
+| `BaseAccordion` | `<details>` natifs ; `single` les rend exclusifs (attribut `name`) |
+| `BaseToast` | Un message à la fois, porté par `v-model` ; pas de file d'attente ni de service global |
+
+Ajouts aux tokens : `--dialog-width` et `--backdrop`.
