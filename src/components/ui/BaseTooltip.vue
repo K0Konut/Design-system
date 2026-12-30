@@ -12,6 +12,14 @@ const shift = ref(0)
 /** Distance gardée avec les bords de la fenêtre */
 const EDGE = 8
 
+// Survol et focus comptent chacun : l'infobulle reste tant que l'un des deux dure
+const held = { hover: false, focus: false }
+function hold(by: keyof typeof held, on: boolean) {
+  held[by] = on
+  if (on) show()
+  else if (!held.hover && !held.focus) hide()
+}
+
 async function show() {
   if (open.value) return
   open.value = true
@@ -31,13 +39,22 @@ function hide() {
 }
 // Sur le document : l'infobulle ouverte au survol se ferme aussi, où que soit le focus
 function onKey(event: KeyboardEvent) {
-  if (event.key === 'Escape') hide()
+  if (event.key !== 'Escape') return
+  // Échap ne ferme qu'elle, pas la fenêtre modale qui la contient
+  event.preventDefault()
+  hide()
 }
 onBeforeUnmount(hide)
 </script>
 
 <template>
-  <span class="tip" @mouseenter="show" @mouseleave="hide" @focusin="show" @focusout="hide">
+  <span
+    class="tip"
+    @mouseenter="hold('hover', true)"
+    @mouseleave="hold('hover', false)"
+    @focusin="hold('focus', true)"
+    @focusout="hold('focus', false)"
+  >
     <slot v-bind="{ 'aria-describedby': id }" />
     <!-- .bubble déborde jusqu'au bouton : la souris peut passer dessus sans la fermer -->
     <span ref="bubble" :class="['bubble', { open, below }]" :style="{ '--shift': `${shift}px` }">
@@ -60,19 +77,25 @@ onBeforeUnmount(hide)
   max-width: min(16rem, 100vw - 2 * var(--space-2));
   padding-block: var(--space-2);
   translate: -50% 0;
+  /* Pas « visibility » : une bulle cachée près du bord élargirait la page */
+  display: none;
   opacity: 0;
-  visibility: hidden;
   transition:
     opacity var(--duration-fast) var(--ease-out),
-    visibility var(--duration-fast);
+    display var(--duration-fast) allow-discrete;
 }
 .below {
   top: 100%;
   bottom: auto;
 }
 .open {
+  display: block;
   opacity: 1;
-  visibility: visible;
+}
+@starting-style {
+  .open {
+    opacity: 0;
+  }
 }
 [role='tooltip'] {
   display: block;

@@ -22,13 +22,22 @@ function sync() {
 onMounted(sync)
 watch(open, sync, { flush: 'post' })
 
-// Clic commencé et fini sur le voile : sélectionner du texte jusque dehors ne ferme pas
-let onBackdrop = false
+// « close » arrive en différé : la fenêtre a pu être rouverte entre-temps
+function onClose() {
+  if (!dialog.value?.open) open.value = false
+}
+
+// Clic commencé et fini sur le voile : sélectionner du texte, dans un sens ou dans l'autre, ne ferme pas
+let pressed: EventTarget | null = null
+let released: EventTarget | null = null
 function onDown(event: PointerEvent) {
-  onBackdrop = event.target === dialog.value
+  pressed = event.target
+}
+function onUp(event: PointerEvent) {
+  released = event.target
 }
 function onClick() {
-  if (onBackdrop) open.value = false
+  if (pressed === dialog.value && released === dialog.value) open.value = false
 }
 </script>
 
@@ -37,8 +46,9 @@ function onClick() {
     ref="dialog"
     class="modal"
     :aria-labelledby="id"
-    @close="open = false"
+    @close="onClose"
     @pointerdown="onDown"
+    @pointerup="onUp"
     @click.self="onClick"
   >
     <div class="panel">

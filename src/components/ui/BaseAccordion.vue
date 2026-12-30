@@ -69,5 +69,11 @@ details::details-content {
 }
 details[open]::details-content {
   height: auto;
+  /* Ouvert, le bloc ne coupe plus rien : l'anneau de focus d'un champ au bord resterait caché */
+  overflow: visible;
+  transition:
+    height var(--duration-move) var(--ease-out),
+    content-visibility var(--duration-move) allow-discrete,
+    overflow 0s var(--duration-move) allow-discrete;
 }
 </style>

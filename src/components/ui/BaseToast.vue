@@ -16,36 +16,47 @@ const props = withDefaults(
 const message = defineModel<string>({ required: true })
 
 let timer: ReturnType<typeof setTimeout> | undefined
-const pause = () => clearTimeout(timer)
+// Survol et focus comptent chacun : le compte à rebours ne repart que si les deux ont cessé
+const held = { hover: false, focus: false }
+function hold(by: keyof typeof held, on: boolean) {
+  held[by] = on
+  start()
+}
+const stop = () => clearTimeout(timer)
 function start() {
-  pause()
-  if (message.value && props.duration) timer = setTimeout(close, props.duration)
+  stop()
+  // Fermée sous la souris ou le focus : aucun événement ne dira qu'ils sont partis
+  if (!message.value) held.hover = held.focus = false
+  if (message.value && props.duration && !held.hover && !held.focus)
+    timer = setTimeout(close, props.duration)
 }
 function close() {
   message.value = ''
 }
 onMounted(start)
 watch([message, () => props.duration], start)
-onBeforeUnmount(pause)
+onBeforeUnmount(stop)
 </script>
 
 <template>
   <!-- La zone existe avant le message : c'est ce qui le fait annoncer -->
   <div class="zone" role="status">
-    <Transition name="toast">
+    <Transition name="toast" mode="out-in">
       <div
         v-if="message"
         class="toast"
-        @mouseenter="pause"
-        @mouseleave="start"
-        @focusin="pause"
-        @focusout="start"
+        @mouseenter="hold('hover', true)"
+        @mouseleave="hold('hover', false)"
+        @focusin="hold('focus', true)"
+        @focusout="hold('focus', false)"
       >
-        <p>{{ message }}</p>
-        <slot />
-        <button type="button" :aria-label="closeLabel" @click="close">
-          <BaseIcon name="x" />
-        </button>
+        <div class="body">
+          <p>{{ message }}</p>
+          <slot />
+          <button type="button" :aria-label="closeLabel" @click="close">
+            <BaseIcon name="x" />
+          </button>
+        </div>
       </div>
     </Transition>
   </div>
@@ -61,15 +72,29 @@ onBeforeUnmount(pause)
   pointer-events: none;
 }
 .toast {
+  --paper: var(--color-text);
+  --ink: var(--color-bg);
+  max-width: min(var(--dialog-width), 100%);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  pointer-events: auto;
+}
+/* Couleurs inversées, rôles compris : un bouton ou un lien posé dans le slot reste lisible */
+.body {
+  --color-bg: var(--paper);
+  --color-text: var(--ink);
+  --color-text-muted: var(--ink);
+  --color-text-subtle: var(--ink);
+  --color-action: var(--ink);
+  --color-on-action: var(--paper);
+  --color-highlight: var(--ink);
+  --color-detail: var(--ink);
+  --color-focus: var(--ink);
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  max-width: min(var(--dialog-width), 100%);
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
-  border-radius: var(--radius-lg);
-  background: var(--color-text);
-  color: var(--color-bg);
-  pointer-events: auto;
+  color: var(--color-text);
 }
 p {
   min-width: 0;
@@ -91,10 +116,6 @@ button {
   background: none;
   color: inherit;
   cursor: pointer;
-}
-/* Le focus se pose sur la notification, aux couleurs inversées */
-.toast :deep(:focus-visible) {
-  outline-color: currentColor;
 }
 .toast-enter-active,
 .toast-leave-active {

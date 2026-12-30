@@ -77,7 +77,7 @@ export default {
   ),
   reduced: l('Elle apparaît en fondu, sans monter.', 'It fades in without rising.'),
   limits: l(
-    'Un message à la fois. Pas pour une erreur : elle disparaîtrait avant d’être corrigée. Une fenêtre modale la recouvre.',
-    'One message at a time. Not for errors: they would vanish before being fixed. A modal covers it.',
+    'Un message à la fois. Pas pour une erreur : elle disparaîtrait avant d’être corrigée. Pour répéter le même texte, vide d’abord `v-model`. Pose-la à la racine de la page : une fenêtre modale la recouvre, un parent incliné ou transformé la déplace.',
+    'One message at a time. Not for errors: they would vanish before being fixed. To repeat the same text, empty `v-model` first. Put it at the root of the page: a modal covers it, and a tilted or transformed parent moves it.',
   ),
 } satisfies Fiche
