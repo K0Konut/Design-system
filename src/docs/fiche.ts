@@ -72,6 +72,8 @@ export interface Fiche {
   webgl?: boolean
   /** Réglages → options du composant (par défaut : les mêmes clés) */
   bind?: (values: Values, lang: Lang) => Record<string, unknown>
+  /** Gabarit placé dans le composant, dans le code d'appel (quand la démo remplit son slot) */
+  inner?: (lang: Lang) => string
   /** Code d'appel écrit à la main, quand il ne se déduit pas des options */
   code?: (values: Values, lang: Lang) => { template: string; script?: string; style?: string }
 }

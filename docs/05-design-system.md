@@ -65,12 +65,15 @@ Les 26 briques, rangées par famille. « Briques » : autres fichiers de `src/` 
 |---|---|---|---|
 | `TopoBackground` | `useTopography`, `motion` | — (WebGL natif) | Accueil |
 | `SectionWave` | `useViewportWidth`, `fonds`, `wave` | — | — |
+| `AuroraBackground` | `useOnScreen` | — | — |
+| `BrickWall` | `motion`, `useOnScreen` | — (canvas 2D) | — |
 
 ### Textes animés
 
 | Composant | Briques | Bibliothèque | Utilisé dans KokoDesign |
 |---|---|---|---|
 | `LetterReveal` | `motion` | — | Accueil (le nom) |
+| `ScrambleText`, `TypeText`, `CountUp` | `motion`, `useOnScreen` | — | — |
 
 ### Animations
 
@@ -80,6 +83,9 @@ Les 26 briques, rangées par famille. « Briques » : autres fichiers de `src/` 
 | `ScrollParallax` | `motion`, `scroll` | GSAP (ScrollTrigger, chargé à la demande) | — |
 | `ScrollHint` | — | — | — |
 | `DragToSnap` | — | — | — |
+| `MagneticPull`, `TiltCard`, `ClickSpark` | `motion` | — | — |
+| `SpotlightCard` | — | — | — |
+| `InfiniteMarquee` | `useOnScreen`, `BaseIcon`, `icons` | — | — |
 
 ### Composants
 
@@ -274,3 +280,19 @@ Quatre briques de plus dans la famille Composants : le catalogue passe à 38.
 | `BaseToast` | Un message à la fois, porté par `v-model` ; pas de file d'attente ni de service global |
 
 Ajouts aux tokens : `--dialog-width` et `--backdrop`.
+
+---
+
+## 12. Effets
+
+Dix effets dans l'esprit de react-bits et vue-bits, écrits pour KokoDesign (aucun code repris, aucune dépendance). Le catalogue passe à 48.
+
+| Règle | Détail |
+|---|---|
+| Rien ne bouge autour | Les textes animés réservent leur place : la page ne saute pas |
+| Lu une fois | Le texte complet est donné aux lecteurs d'écran ; l'animation leur est cachée |
+| Pas de mouvement sans fin imposé | `TypeText` s'arrête à sa dernière phrase ; `InfiniteMarquee` a son bouton d'arrêt |
+| À l'arrêt hors de l'écran | `useOnScreen` met les boucles en pause |
+| Animations réduites | Chaque effet a un état fixe et complet |
+
+Ajouts au socle : `useOnScreen`, icônes `play` et `pause`. Fiches : `inner`, le gabarit placé dans le composant dans le code d'appel.
