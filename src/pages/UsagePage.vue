@@ -1,0 +1,118 @@
+<script setup lang="ts">
+import CodeBlock from '../components/site/CodeBlock.vue'
+import SourceFile from '../components/site/SourceFile.vue'
+import TextLink from '../components/ui/TextLink.vue'
+import { useSite } from '../composables/useSite'
+
+const { lang, to } = useSite()
+
+const FONTS = [
+  { name: 'Bagel Fat One', file: 'bagel-fat-one-latin.woff2', licence: 'OFL-bagelfatone.txt' },
+  { name: 'Fraunces', file: 'fraunces-italic-latin.woff2', licence: 'OFL-fraunces.txt' },
+  { name: 'Manrope', file: 'manrope-latin.woff2', licence: 'OFL-manrope.txt' },
+  { name: 'JetBrains Mono', file: 'jetbrains-mono-latin.woff2', licence: 'OFL-jetbrainsmono.txt' },
+]
+const MAIN = `import { createApp } from 'vue'
+import './styles/tokens.css'
+import './styles/base.css'
+import App from './App.vue'
+import { vReveal } from './directives/reveal'
+
+createApp(App).directive('reveal', vReveal).mount('#app')
+`
+const HEAD = `<script>
+  document.documentElement.classList.add('js')
+${'</' + 'script>'}
+`
+</script>
+
+<template>
+  <article class="prose">
+    <template v-if="lang === 'fr'">
+      <h1 class="display">Utiliser un composant</h1>
+      <p class="lead">Une préparation à faire une seule fois, puis un copier-coller par brique.</p>
+
+      <h2>1. Copie les styles</h2>
+      <p>
+        <code>tokens.css</code> contient les couleurs, les tailles et les durées.
+        <code>base.css</code> contient les six fonds et quelques classes partagées. Attention, il
+        remet aussi à zéro les marges de la page.
+      </p>
+    </template>
+    <template v-else>
+      <h1 class="display">Use a component</h1>
+      <p class="lead">Set up once, then copy and paste each brick.</p>
+
+      <h2>1. Copy the styles</h2>
+      <p>
+        <code>tokens.css</code> holds the colours, sizes and durations. <code>base.css</code> holds
+        the six backgrounds and a few shared classes. Note that it also resets the page margins.
+      </p>
+    </template>
+    <SourceFile file="styles/tokens.css" />
+    <SourceFile file="styles/base.css" />
+
+    <h2>{{ lang === 'fr' ? '2. Prépare l’application' : '2. Set up the app' }}</h2>
+    <p v-if="lang === 'fr'">
+      Importe les styles une fois. La directive <code>v-reveal</code> sert aux briques qui
+      apparaissent au défilement ; copie-la depuis
+      <TextLink :to="to('composants', 'v-reveal')">sa page</TextLink>.
+    </p>
+    <p v-else>
+      Import the styles once. The <code>v-reveal</code> directive is used by bricks that appear on
+      scroll; copy it from <TextLink :to="to('composants', 'v-reveal')">its page</TextLink>.
+    </p>
+    <CodeBlock :code="MAIN" label="src/main.ts" />
+    <p v-if="lang === 'fr'">
+      Ajoute cette ligne dans le <code>&lt;head&gt;</code> : elle permet à
+      <code>LetterReveal</code> de cacher son texte avant de l’animer, seulement quand JavaScript
+      est là.
+    </p>
+    <p v-else>
+      Add this line to the <code>&lt;head&gt;</code>: it lets <code>LetterReveal</code> hide its
+      text before animating it, only when JavaScript is available.
+    </p>
+    <CodeBlock :code="HEAD" label="index.html" />
+
+    <h2>{{ lang === 'fr' ? '3. Ajoute les polices' : '3. Add the fonts' }}</h2>
+    <p>
+      {{
+        lang === 'fr'
+          ? 'Facultatif, pour le rendu exact. Range-les dans public/fonts.'
+          : 'Optional, for the exact look. Put them in public/fonts.'
+      }}
+    </p>
+    <ul>
+      <li v-for="font in FONTS" :key="font.file">
+        <TextLink :href="`/fonts/${font.file}`" download>{{ font.name }}</TextLink>,
+        <TextLink :href="`/fonts/${font.licence}`"
+          >{{ lang === 'fr' ? 'licence' : 'license' }}
+          <span class="sr-only">{{ font.name }}</span></TextLink
+        >
+      </li>
+    </ul>
+
+    <template v-if="lang === 'fr'">
+      <h2>4. Copie ta première brique</h2>
+      <p>
+        Prends
+        <TextLink :to="to('composants', 'base-button')">BaseButton</TextLink>. Onglet Code, copie la
+        source dans <code>src/components/ui/BaseButton.vue</code>. Plus bas, la partie Dépendances
+        liste trois fichiers à copier aussi. Colle ensuite l’exemple d’utilisation dans ta page.
+      </p>
+      <p>
+        Garde la même arborescence que les chemins affichés, et les imports marchent sans rien
+        changer.
+      </p>
+    </template>
+    <template v-else>
+      <h2>4. Copy your first brick</h2>
+      <p>
+        Take <TextLink :to="to('composants', 'base-button')">BaseButton</TextLink>. In the Code tab,
+        copy the source into <code>src/components/ui/BaseButton.vue</code>. Further down,
+        Dependencies lists three more files to copy. Then paste the usage example into your page.
+      </p>
+      <p>Keep the same folders as the paths shown, and the imports work as they are.</p>
+    </template>
+  </article>
+</template>
