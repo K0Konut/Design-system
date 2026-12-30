@@ -54,6 +54,20 @@ export default {
       default: 'false',
       description: l('Désactivé : ni focus ni saisie', 'Disabled: no focus, no input'),
     },
+    {
+      name: 'name',
+      type: 'string',
+      description: l(
+        'Nom envoyé par un formulaire natif, généré sinon',
+        'Name sent by a native form, generated otherwise',
+      ),
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: l('Un choix est obligatoire pour envoyer', 'A choice is needed to submit'),
+    },
   ],
   events: [
     {

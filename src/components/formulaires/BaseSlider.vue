@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, useAttrs, useId } from 'vue'
 
 /* Curseur : un vrai input range. La poignée est une brique, qui laisse une trace pleine derrière elle. */
 defineOptions({ inheritAttrs: false })
@@ -16,11 +16,20 @@ const props = withDefaults(
   { min: 0, max: 100, step: 1, unit: undefined },
 )
 const model = defineModel<number>({ required: true })
-const id = useId()
-const shown = computed(() => (props.unit ? `${model.value} ${props.unit}` : `${model.value}`))
-const ratio = computed(() =>
-  Math.min(1, Math.max(0, (model.value - props.min) / (props.max - props.min || 1))),
-)
+const attrs = useAttrs()
+const generated = useId()
+const id = computed(() => (attrs.id as string | undefined) ?? generated)
+
+/* La valeur telle que le navigateur la montre : dans les bornes, sur un pas. Sans ça, le texte et la trace
+   contrediraient la poignée. */
+const value = computed(() => {
+  const { min, max, step } = props
+  const steps = Math.min(Math.round((model.value - min) / step), Math.floor((max - min) / step))
+  // Les pas décimaux s'additionnent mal : 0.1 × 3 = 0.30000000000000004
+  return Number((min + Math.max(0, steps) * step).toFixed(10))
+})
+const shown = computed(() => (props.unit ? `${value.value} ${props.unit}` : `${value.value}`))
+const ratio = computed(() => (value.value - props.min) / (props.max - props.min || 1))
 </script>
 
 <template>
@@ -29,15 +38,16 @@ const ratio = computed(() =>
     <!-- Le curseur annonce déjà sa valeur -->
     <span class="value" aria-hidden="true">{{ shown }}</span>
     <input
-      :id="id"
-      v-model.number="model"
       v-bind="{ ...$attrs, class: undefined }"
+      :id="id"
       type="range"
       :min="min"
       :max="max"
       :step="step"
       :disabled="disabled"
+      :value="value"
       :aria-valuetext="unit ? shown : undefined"
+      @input="model = Number(($event.target as HTMLInputElement).value)"
     />
   </div>
 </template>
@@ -104,9 +114,12 @@ input:active::-webkit-slider-thumb {
 input:active::-moz-range-thumb {
   transform: scale(var(--grab-scale));
 }
+/* Contrastes forcés (Windows) : le même dessin, aux couleurs du système */
 @media (forced-colors: active) {
   input {
-    appearance: auto;
+    --color-action: Highlight;
+    --color-text-subtle: CanvasText;
+    forced-color-adjust: none;
   }
 }
 </style>

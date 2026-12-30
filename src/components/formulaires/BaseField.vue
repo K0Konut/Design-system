@@ -7,25 +7,36 @@ const props = defineProps<
   FieldProps & {
     /** Plusieurs contrôles sous un même nom : fieldset et legend */
     group?: boolean
+    /** Identifiant du contrôle, généré sinon */
+    id?: string
+    /** Autres textes qui décrivent le contrôle (identifiants) */
+    describedby?: string
   }
 >()
 
-const id = useId()
+const generated = useId()
+const id = computed(() => props.id ?? generated)
 const messages = computed(
   () =>
-    [props.hint && `${id}-hint`, props.error && `${id}-error`].filter(Boolean).join(' ') ||
-    undefined,
+    [props.describedby, props.hint && `${id.value}-hint`, props.error && `${id.value}-error`]
+      .filter(Boolean)
+      .join(' ') || undefined,
 )
 const field = computed(() =>
   props.group
     ? {}
-    : { id, 'aria-describedby': messages.value, 'aria-invalid': props.error ? true : undefined },
+    : {
+        id: id.value,
+        'aria-describedby': messages.value,
+        'aria-invalid': props.error ? true : undefined,
+      },
 )
 </script>
 
 <template>
   <component
     :is="group ? 'fieldset' : 'div'"
+    :id="group ? props.id : undefined"
     class="field"
     :aria-describedby="group ? messages : undefined"
   >

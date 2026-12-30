@@ -45,6 +45,22 @@ export default {
         'Several controls under one name (`<fieldset>`)',
       ),
     },
+    {
+      name: 'id',
+      type: 'string',
+      description: l(
+        'Identifiant du contrôle, généré sinon',
+        'Id of the control, generated otherwise',
+      ),
+    },
+    {
+      name: 'describedby',
+      type: 'string',
+      description: l(
+        'Autres textes qui décrivent le contrôle (identifiants)',
+        'Other texts that describe the control (ids)',
+      ),
+    },
   ],
   slots: [
     {

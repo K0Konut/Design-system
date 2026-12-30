@@ -10,10 +10,13 @@ defineProps<
     /** Sur une ligne, tant que la place suffit */
     inline?: boolean
     disabled?: boolean
+    /** Nom envoyé par un formulaire natif, généré sinon */
+    name?: string
+    required?: boolean
   }
 >()
 const model = defineModel<string>({ required: true })
-const name = useId()
+const generated = useId()
 </script>
 
 <template>
@@ -26,7 +29,13 @@ const name = useId()
   >
     <div :class="['options', { inline }]">
       <label v-for="option in options" :key="option.value">
-        <input v-model="model" type="radio" :name="name" :value="option.value" />
+        <input
+          v-model="model"
+          type="radio"
+          :name="name ?? generated"
+          :value="option.value"
+          :required="required"
+        />
         <span>{{ option.label }}</span>
       </label>
     </div>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { useAttrs } from 'vue'
 import BaseIcon from '../ui/BaseIcon.vue'
 import BaseField from './BaseField.vue'
-import type { FieldOption, FieldProps } from './field'
+import type { FieldAttrs, FieldOption, FieldProps } from './field'
 
 /* Liste déroulante : un vrai <select>, donc le menu du système, au clavier comme au doigt. */
 defineOptions({ inheritAttrs: false })
@@ -14,10 +15,17 @@ defineProps<
   }
 >()
 const model = defineModel<string>({ required: true })
+const attrs = useAttrs() as FieldAttrs
 </script>
 
 <template>
-  <BaseField v-slot="field" :class="$attrs.class" v-bind="{ label, hint, error }">
+  <BaseField
+    :id="attrs.id"
+    v-slot="field"
+    :class="$attrs.class"
+    :describedby="attrs['aria-describedby']"
+    v-bind="{ label, hint, error }"
+  >
     <span class="box">
       <select
         v-model="model"
