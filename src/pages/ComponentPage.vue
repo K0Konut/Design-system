@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import CodeBlock from '../components/site/CodeBlock.vue'
 import DemoControls from '../components/site/DemoControls.vue'
@@ -14,35 +14,33 @@ import TextLink from '../components/ui/TextLink.vue'
 import { reducedMotion } from '../composables/motion'
 import { useSite } from '../composables/useSite'
 import { ENTRIES, findEntry, initialValues } from '../docs/catalogue'
-import { dependencies, source } from '../docs/sources'
 import { usageCode } from '../docs/usage'
 
 /* Page d'un composant : même ordre pour tous (docs/04-architecture-contenu-ux.md § 4). La page est recréée à
    chaque adresse (App.vue) : la fiche et la langue ne changent pas de son vivant. */
 const { lang, t, tr, to } = useSite()
 // Le routeur ne mène ici que pour un composant connu
-const entry = findEntry(useRoute().params.slug)!
+const route = useRoute()
+const entry = findEntry(route.params.slug)!
+const { sources } = route.meta
 const values = ref(initialValues(entry, lang.value))
 const tab = ref<'preview' | 'code'>('preview')
 
-const system = reducedMotion()
-const systemReduced = ref(system.matches)
-const reduced = ref(system.matches)
-const onSystem = () => (reduced.value = systemReduced.value = system.matches)
-onMounted(() => system.addEventListener('change', onSystem))
-onBeforeUnmount(() => system.removeEventListener('change', onSystem))
+// Réglage du système : lu au montage, le HTML pré-rendu ne le connaît pas
+let system: MediaQueryList | undefined
+const systemReduced = ref(false)
+const reduced = ref(false)
+const onSystem = () => (reduced.value = systemReduced.value = !!system?.matches)
+onMounted(() => {
+  system = reducedMotion()
+  system.addEventListener('change', onSystem)
+  onSystem()
+})
+onBeforeUnmount(() => system?.removeEventListener('change', onSystem))
 
 const usage = computed(() => usageCode(entry, values.value, lang.value))
-const code = ref('')
-const needs = shallowRef<Awaited<ReturnType<typeof dependencies>>>()
-const failed = ref(false)
-Promise.all([source(entry.file), dependencies(entry.file)]).then(
-  ([file, found]) => {
-    code.value = file
-    needs.value = found
-  },
-  () => (failed.value = true),
-)
+const code = sources?.code
+const needs = sources?.needs
 
 const index = ENTRIES.findIndex((e) => e.slug === entry.slug)
 const previous = ENTRIES[index - 1]
@@ -65,10 +63,11 @@ const fr = lang.value === 'fr'
     >
       <template #preview>
         <DemoPreview :entry="entry" :values="values" :reduced="reduced" />
-        <h2>{{ t('customise') }}</h2>
+        <h2 class="avec-js">{{ t('customise') }}</h2>
         <DemoControls
           v-model="values"
           v-model:reduced="reduced"
+          class="avec-js"
           :controls="entry.controls"
           :system-reduced="systemReduced"
         />
@@ -76,7 +75,7 @@ const fr = lang.value === 'fr'
       <template #code>
         <div class="stack">
           <CodeBlock :code="usage" :label="t('usage')" />
-          <LoadError v-if="failed" />
+          <LoadError v-if="!sources" />
           <CodeBlock v-if="code" :code="code" :label="`${t('source')}, src/${entry.file}`" />
         </div>
       </template>
@@ -96,7 +95,7 @@ const fr = lang.value === 'fr'
     </template>
 
     <h2>{{ t('dependencies') }}</h2>
-    <LoadError v-if="failed" />
+    <LoadError v-if="!sources" />
     <div v-if="needs" class="needs">
       <p>
         {{

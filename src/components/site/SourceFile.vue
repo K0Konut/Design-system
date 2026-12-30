@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useSite } from '../../composables/useSite'
 import { source } from '../../docs/sources'
 import CodeBlock from './CodeBlock.vue'
 import LoadError from './LoadError.vue'
 
 /* Un fichier à copier, replié : son code n'est téléchargé qu'à l'ouverture. */
 const props = defineProps<{ file: string }>()
+const { t } = useSite()
 const code = ref<string>()
 const failed = ref(false)
 async function onToggle(event: Event) {
@@ -22,6 +24,7 @@ async function onToggle(event: Event) {
   <details @toggle="onToggle">
     <summary>src/{{ file }}</summary>
     <CodeBlock v-if="code" :code="code" :label="file.split('/').pop()!" />
+    <p class="sans-js">{{ t('noScriptFile') }}</p>
     <LoadError v-if="failed" />
   </details>
 </template>

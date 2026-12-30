@@ -21,3 +21,12 @@
   font-size: 0.9em;
   overflow-wrap: anywhere;
 }
+
+/* Sans JavaScript (pas de classe .js sur <html>) : tout le contenu se lit, ce qui n'agirait pas disparaît */
+.js .sans-js,
+html:not(.js) :is(.avec-js, button, [role='tablist']) {
+  display: none !important;
+}
+html:not(.js) [role='tabpanel'][hidden] {
+  display: block;
+}
