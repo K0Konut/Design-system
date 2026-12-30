@@ -126,6 +126,9 @@
   --measure: 52ch;
   --header-height: 60px;
   --toc-width: 13rem;
+  /* Fenêtre modale et notification */
+  --dialog-width: 34rem;
+  --backdrop: rgb(16 17 19 / 75%);
   /* Barre latérale de la documentation (KokoDesign, DA §5) */
   --sidebar-width: 15rem;
   --doc-width: 1100px;
