@@ -33,3 +33,6 @@
 | 2026-11-24 | Dépendances aux versions du Portfolio ; vite-ssg, vue-i18n et Playwright attendent la phase 7 | Outillage connu ; le moteur du site se décide dans l'architecture technique |
 | 2026-11-24 | Principe « copiable seul » : textes en props (français par défaut), vue-router facultatif | Un composant copié doit marcher sans le contenu ni les traductions d'un site |
 | 2026-11-24 | Ajouts aux tokens : thème du code (`--code-*`) et `--sidebar-width` | Besoins de la DA, sans nouvelle teinte |
+| 2026-12-30 | Une fiche typée à côté de chaque composant (`X.doc.ts`), au lieu d'un dossier par composant (écart avec l'UX § 5) | Garde les dossiers par famille ; deux fichiers à créer, rien d'autre |
+| 2026-12-30 | Dépendances et code d'utilisation lus dans le code, pas écrits dans la fiche | Ils ne peuvent pas se périmer |
+| 2026-12-30 | `loadScrollTrigger` dans son propre fichier (`scroll.ts`) | Principe « copiable seul » : pas de GSAP pour une brique qui n'en a pas besoin |
