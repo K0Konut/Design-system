@@ -189,3 +189,15 @@ Tous les textes sont en français et en anglais (`l('…', '…')`).
 **Ajouter un composant** : créer `MonComposant.vue` et `MonComposant.doc.ts` dans le dossier de sa famille. `tests/unit/fiches.test.ts` échoue si la fiche manque, si une option, un slot ou un événement diffère du code, si une valeur par défaut est fausse, ou si le code d'utilisation ne compile pas.
 
 **Correction du socle** : `loadScrollTrigger` passe de `motion.ts` à `scroll.ts`. Avant, `LetterReveal`, `TopoBackground` et `BentoGrid` copiés seuls ne compilaient pas sans GSAP, à cause de l'import dans `motion.ts`.
+
+### Corrections de la revue du lot 2
+
+Ces défauts viennent du Portfolio : à reporter là-bas aussi.
+
+| Fichier | Défaut | Correction |
+|---|---|---|
+| `useTopography` | Changer la vitesse faisait sauter les courbes ; une boîte de 300 × 150 px restait vide | Le temps avance au rythme de la vitesse ; première mesure toujours faite |
+| `v-reveal` | Un bloc dans les derniers 10 % d'une page qui ne défile plus restait caché | Plus de marge : il apparaît dès son arrivée à l'écran |
+| `BaseTimeline` | En bas de page, le fil et les derniers repères ne se terminaient pas | Ils se terminent au plus tard à la fin du défilement |
+| `NumberedSteps` | Chiffres invisibles sur le fond violet vif | `--color-highlight`, qui suit le fond (lime sur les fonds sombres) |
+| `DragToSnap` | Logé, l'élément se décalait de sa cible au redimensionnement | Il suit sa cible |
