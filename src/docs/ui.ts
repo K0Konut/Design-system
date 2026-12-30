@@ -34,6 +34,14 @@ export const UI = {
     'Ton navigateur ne gère pas WebGL : seul le fond de la section s’affiche.',
     'Your browser does not support WebGL: only the section background is shown.',
   ),
+  noScript: l(
+    'L’aperçu et les réglages ont besoin de JavaScript. Le code du composant est plus bas.',
+    'The preview and its settings need JavaScript. The component code is further down.',
+  ),
+  noScriptFile: l(
+    'Ce fichier a besoin de JavaScript pour s’afficher.',
+    'This file needs JavaScript to show up.',
+  ),
   customise: l('Personnaliser', 'Customise'),
   none: l('aucune', 'none'),
   reducedMotion: l('Animations réduites', 'Reduced motion'),
@@ -108,6 +116,8 @@ export const FAMILY_NAMES: Record<Family, { name: Localized; text: Localized; an
 }
 
 export const SITE = {
+  /** Adresse publique : liens canoniques, sitemap et partage */
+  url: 'https://design.costamask.dev',
   portfolio: 'https://costamask.dev',
   github: 'https://github.com/K0Konut/Design-system',
   licence: 'https://github.com/K0Konut/Design-system/blob/main/LICENSE',

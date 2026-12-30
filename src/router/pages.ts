@@ -1,4 +1,5 @@
 import type { Lang, Localized } from '../docs/fiche'
+import type { Sources } from '../docs/sources'
 
 /* Les adresses du site (docs/04-architecture-contenu-ux.md § 2) : une langue par préfixe. */
 
@@ -26,5 +27,7 @@ declare module 'vue-router' {
     sidebar?: boolean
     /** Sans en-tête ni pied de page (démo dans l'aperçu) */
     bare?: boolean
+    /** Code et dépendances du composant ; null : ils n'ont pas pu être chargés */
+    sources?: Sources | null
   }
 }

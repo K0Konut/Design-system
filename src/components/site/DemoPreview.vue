@@ -67,7 +67,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="preview">
+  <p class="sans-js">{{ t('noScript') }}</p>
+  <div class="preview avec-js">
     <div class="bar">
       <div class="fonds" role="group" :aria-label="t('background')">
         <button

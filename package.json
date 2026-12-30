@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "build": "vue-tsc -b && vite build --ssrManifest && vite build --ssr src/entry-server.ts --outDir node_modules/.tmp/ssr && node scripts/prerender.ts",
     "preview": "vite preview",
     "type-check": "vue-tsc -b",
     "lint": "eslint .",

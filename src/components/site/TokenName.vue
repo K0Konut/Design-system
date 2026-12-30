@@ -9,7 +9,7 @@ const { status, copy } = useCopy()
 </script>
 
 <template>
-  <button type="button" @click="copy(`var(--${name})`)">
+  <button type="button" class="lisible" @click="copy(`var(--${name})`)">
     <span class="sr-only">{{ t('copy') }} </span>--{{ name }}
     <span role="status">{{
       status === 'copied' ? t('copied') : status === 'failed' ? t('copyBlocked') : ''

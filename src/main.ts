@@ -1,9 +1,9 @@
-import { createApp } from 'vue'
-import './styles/tokens.css'
-import './styles/base.css'
-import './styles/site.css'
-import App from './App.vue'
-import { vReveal } from './directives/reveal'
-import { router } from './router'
+import { createWebHistory } from 'vue-router'
+import { createSite } from './app'
+import { followRoute } from './router/head'
 
-createApp(App).use(router).directive('reveal', vReveal).mount('#app')
+const root = document.getElementById('app')!
+const { app, router } = createSite(createWebHistory(), !!root.firstElementChild)
+followRoute(router)
+// La page et ses données d'abord : le premier rendu doit être celui du HTML
+router.isReady().then(() => app.mount(root))

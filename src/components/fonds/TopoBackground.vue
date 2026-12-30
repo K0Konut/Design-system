@@ -35,7 +35,7 @@ onMounted(() => {
   idle =
     'requestIdleCallback' in window
       ? requestIdleCallback(start, { timeout: 1000 })
-      : setTimeout(start, 200)
+      : Number(setTimeout(start, 200))
 })
 // Teintes, densité ou estompe changent (catalogue) : le shader est recompilé ; la vitesse, elle, suit seule
 watch(

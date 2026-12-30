@@ -59,3 +59,10 @@ export async function dependencies(file: string) {
   seen.delete(file)
   return { files: [...seen], libraries: [...libraries.values()] }
 }
+
+/** Ce que montre la page d'un composant : son code, et ce qu'il demande avec lui */
+export async function sourcesOf(file: string) {
+  const [code, needs] = await Promise.all([source(file), dependencies(file)])
+  return { code, needs }
+}
+export type Sources = Awaited<ReturnType<typeof sourcesOf>>
