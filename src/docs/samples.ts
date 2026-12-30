@@ -52,3 +52,19 @@ export const list = (text: unknown) => [
       .filter(Boolean),
   ),
 ]
+
+/** « a, b » → des options de liste ou de boutons radio */
+export const options = (text: unknown) => list(text).map((name) => ({ value: name, label: name }))
+
+export const TABS: Record<Lang, { id: string; label: string; text: string }[]> = {
+  fr: [
+    { id: 'plan', label: 'Plan', text: 'Ce qu’on construit, et ce qu’on laisse dehors.' },
+    { id: 'chantier', label: 'Chantier', text: 'Une brique à la fois, testée avant la suivante.' },
+    { id: 'visite', label: 'Visite', text: 'On ouvre la porte et on écoute.' },
+  ],
+  en: [
+    { id: 'plan', label: 'Plan', text: 'What gets built, and what stays out.' },
+    { id: 'chantier', label: 'Site', text: 'One brick at a time, tested before the next.' },
+    { id: 'visite', label: 'Visit', text: 'Open the door and listen.' },
+  ],
+}

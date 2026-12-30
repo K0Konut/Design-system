@@ -8,6 +8,7 @@ export const ICONS = {
   'arrow-right': [p('M5 12h14'), p('m12 5 7 7-7 7')],
   'arrow-left': [p('m12 19-7-7 7-7'), p('M19 12H5')],
   'arrow-up-right': [p('M7 7h10v10'), p('M7 17 17 7')],
+  'chevron-down': [p('m6 9 6 6 6-6')],
   download: [p('M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'), p('m7 10 5 5 5-5'), p('M12 15V3')],
   copy: [
     { tag: 'rect', attrs: { width: '14', height: '14', x: '8', y: '8', rx: '2', ry: '2' } },

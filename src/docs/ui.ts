@@ -95,6 +95,11 @@ export const FAMILY_NAMES: Record<Family, { name: Localized; text: Localized; an
     name: l('Composants', 'Components'),
     text: l('Les briques de tous les jours.', 'The everyday bricks.'),
   },
+  formulaires: {
+    anchor: 'formulaires',
+    name: l('Formulaires', 'Forms'),
+    text: l('De vrais champs natifs, dessinés avec le reste.', 'Real native fields, drawn to match.'),
+  },
   'mise-en-page': {
     anchor: 'mise-en-page',
     name: l('Mise en page', 'Layout'),

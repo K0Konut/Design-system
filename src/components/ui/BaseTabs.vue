@@ -2,7 +2,7 @@
 import { ref, useId } from 'vue'
 
 /* Onglets (motif « tabs » de l'ARIA) : flèches, Début et Fin changent d'onglet ; un slot par onglet.
-   Les panneaux restent montés : l'aperçu ne redémarre pas au retour du code. */
+   Les panneaux restent montés : leur contenu garde son état d'un onglet à l'autre. */
 const props = defineProps<{ tabs: { id: T; label: string }[]; label: string }>()
 const current = defineModel<T>({ required: true })
 const uid = useId()
@@ -58,10 +58,11 @@ function onKey(event: KeyboardEvent, i: number) {
 <style scoped>
 .tabs {
   display: inline-flex;
+  flex-wrap: wrap;
   margin-bottom: var(--space-4);
   padding: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  border: var(--border-thin) solid var(--color-text-subtle);
+  border-radius: var(--radius-lg);
 }
 button {
   min-height: var(--target-min);

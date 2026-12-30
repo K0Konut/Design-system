@@ -145,6 +145,7 @@
   --focus-offset: 3px;
   --target-min: 44px;
   --tag-tint: 14%;
+  --disabled-opacity: 0.5;
   --icon-sm: 1.125rem;
   --icon-md: 1.5rem;
   --icon-stroke: 2.5;
@@ -169,6 +170,8 @@
   --press-scale: 0.98;
   --card-lift: 8px;
   --pop-scale: 0.6;
+  /* Poignée d'un curseur pendant qu'on la tient */
+  --grab-scale: 1.15;
   /* Inclinaison des « affiches collées » (DA §5) ; droites en mouvement réduit */
   --poster-tilt: -2deg;
   --reveal-distance: 24px;
@@ -188,6 +191,7 @@
     --card-lift: 0px;
     --reveal-distance: 0px;
     --pop-scale: 1;
+    --grab-scale: 1;
     --poster-tilt: 0deg;
     --duration-move: 0ms;
   }

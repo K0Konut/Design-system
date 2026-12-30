@@ -34,7 +34,11 @@ describe.each(ENTRIES.map((e) => [e.name, e] as const))('%s', (_, entry) => {
     'documente les options, slots et événements du code',
     async () => {
       const { props = {}, emits = [] } = (await components[`../../src/${entry.file}`]!()) as Runtime
-      expect(entry.props.map((p) => p.name).sort()).toEqual(Object.keys(props).sort())
+      expect(entry.props.map((p) => p.name).sort()).toEqual(
+        Object.keys(props)
+          .filter((name) => name !== 'modelModifiers')
+          .sort(),
+      )
       for (const doc of entry.props) {
         const real = props[doc.name]!
         expect(!!doc.required, `${doc.name} : requis`).toBe(!!real.required)
@@ -43,7 +47,7 @@ describe.each(ENTRIES.map((e) => [e.name, e] as const))('%s', (_, entry) => {
           expect(doc.default, `${doc.name} : défaut`).toBe(String(real.default))
       }
       expect((entry.events ?? []).map((e) => e.name).sort()).toEqual([...emits].sort())
-      const slots = [...(await source(entry.file)).matchAll(/<slot(?:\s+name="([^"]+)")?/g)]
+      const slots = [...(await source(entry.file)).matchAll(/<slot(?:\s+:?name="([^"]+)")?/g)]
       expect((entry.slots ?? []).map((s) => s.name).sort()).toEqual(
         [...new Set(slots.map(([, name = 'default']) => name))]
           // Un slot lu par le script (defineSlots) n'a pas de balise
@@ -143,6 +147,21 @@ describe('code d’utilisation', () => {
     expect(usageCode(button, { ...values, variant: 'outline', compact: true }, 'fr')).toContain(
       '<BaseButton icon="arrow-right" compact>Parcourir les composants</BaseButton>',
     )
+  })
+
+  it('écrit v-model et sa valeur de départ, imports groupés', () => {
+    const sheet = ENTRIES.find((e) => e.name === 'BaseSwitch')!
+    expect(usageCode(sheet, initialValues(sheet, 'fr'), 'fr')).toBe(`<script setup lang="ts">
+import BaseSwitch from './components/formulaires/BaseSwitch.vue'
+import { ref } from 'vue'
+
+const value = ref(true)
+</script>
+
+<template>
+  <BaseSwitch v-model="value">Lumière du chantier</BaseSwitch>
+</template>
+`)
   })
 
   it('échappe ce que le visiteur a tapé', () => {

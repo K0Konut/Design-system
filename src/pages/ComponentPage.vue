@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import CodeBlock from '../components/site/CodeBlock.vue'
 import DemoControls from '../components/site/DemoControls.vue'
 import DemoPreview from '../components/site/DemoPreview.vue'
-import DocTabs from '../components/site/DocTabs.vue'
+import BaseTabs from '../components/ui/BaseTabs.vue'
 import LoadError from '../components/site/LoadError.vue'
 import DocText from '../components/site/DocText.vue'
 import PropsTable from '../components/site/PropsTable.vue'
@@ -55,7 +55,7 @@ const fr = lang.value === 'fr'
     <h1 class="display">{{ entry.name }}</h1>
     <p class="lead">{{ tr(entry.usage) }}</p>
 
-    <DocTabs
+    <BaseTabs
       v-model="tab"
       :label="t('display')"
       :tabs="[
@@ -80,7 +80,7 @@ const fr = lang.value === 'fr'
           <CodeBlock v-if="code" :code="code" :label="`${t('source')}, src/${entry.file}`" />
         </div>
       </template>
-    </DocTabs>
+    </BaseTabs>
 
     <template v-if="entry.props.length">
       <h2>{{ t('props') }}</h2>
