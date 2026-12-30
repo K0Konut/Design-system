@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
 import CodeBlock from '../components/site/CodeBlock.vue'
 import DemoControls from '../components/site/DemoControls.vue'
 import DemoPreview from '../components/site/DemoPreview.vue'
 import DocTabs from '../components/site/DocTabs.vue'
+import LoadError from '../components/site/LoadError.vue'
 import DocText from '../components/site/DocText.vue'
 import PropsTable from '../components/site/PropsTable.vue'
 import SourceFile from '../components/site/SourceFile.vue'
@@ -34,10 +35,14 @@ onBeforeUnmount(() => system.removeEventListener('change', onSystem))
 const usage = computed(() => usageCode(entry, values.value, lang.value))
 const code = ref('')
 const needs = shallowRef<Awaited<ReturnType<typeof dependencies>>>()
-watchEffect(async () => {
-  code.value = await source(entry.file)
-  needs.value = await dependencies(entry.file)
-})
+const failed = ref(false)
+Promise.all([source(entry.file), dependencies(entry.file)]).then(
+  ([file, found]) => {
+    code.value = file
+    needs.value = found
+  },
+  () => (failed.value = true),
+)
 
 const index = ENTRIES.findIndex((e) => e.slug === entry.slug)
 const previous = ENTRIES[index - 1]
@@ -71,6 +76,7 @@ const fr = lang.value === 'fr'
       <template #code>
         <div class="stack">
           <CodeBlock :code="usage" :label="t('usage')" />
+          <LoadError v-if="failed" />
           <CodeBlock v-if="code" :code="code" :label="`${t('source')}, src/${entry.file}`" />
         </div>
       </template>
@@ -90,6 +96,7 @@ const fr = lang.value === 'fr'
     </template>
 
     <h2>{{ t('dependencies') }}</h2>
+    <LoadError v-if="failed" />
     <div v-if="needs" class="needs">
       <p>
         {{

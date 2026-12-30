@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, shallowRef, watch, type Component } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type Component } from 'vue'
 import { useRoute } from 'vue-router'
 import { findEntry, initialValues, loadDemo, propsOf } from '../docs/catalogue'
 import type { Lang } from '../docs/fiche'
@@ -31,6 +31,19 @@ function onMessage({ origin, source, data }: MessageEvent<PreviewMessage>) {
   fond.value = data.fond
   if (changed && entry?.replay) run.value++
 }
+
+/* Rejouer : v-reveal ne cache que ce qui est sous l'écran, donc rien ici. On cache les blocs recréés avant leur
+   premier affichage ; l'observateur de la directive révèle ensuite ceux qui sont à l'écran. */
+watch(
+  run,
+  async () => {
+    // La directive pose sa classe .reveal au montage, après cet appel
+    await nextTick()
+    for (const el of root.value?.querySelectorAll('.reveal') ?? []) el.classList.add('is-pending')
+    scrollTo({ top: 0, behavior: 'instant' })
+  },
+  { flush: 'post' },
+)
 
 // Un lien de démo ne sort pas de l'aperçu ; les ancres et les nouveaux onglets restent libres
 function onClick(event: MouseEvent) {
