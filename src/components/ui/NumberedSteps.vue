@@ -46,7 +46,7 @@ li {
 .n {
   font-size: var(--text-h3);
   line-height: var(--leading-none);
-  color: var(--color-block);
+  color: var(--color-highlight);
   background: var(--color-bg);
   text-align: center;
   padding-block: var(--space-1);
