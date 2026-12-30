@@ -1,6 +1,6 @@
 # 05 — Design system & composants · KokoDesign
 
-> Statut : lot 1 (socle) à valider · Date : 2026-11-24
+> Statut : lot 1 validé, lots 2 et 3 à valider · Date : 2026-12-30
 
 S'appuie sur le PRD (§ 5 bis : 26 composants génériques), la DA (thème du code, barre latérale, « le cadre obéit, la scène est libre ») et l'architecture UX (page d'un composant, bloc Dépendances, ajout d'un composant par simple dossier).
 
@@ -10,8 +10,8 @@ La phase se fait en trois lots, un par PR :
 
 | Lot | Contenu | État |
 |---|---|---|
-| 1. Socle | Outillage, tokens, 26 composants copiés et découplés, tests | **Cette PR** |
-| 2. Fiches | Format de la fiche de documentation d'un composant, puis les 26 fiches FR / EN | À faire |
+| 1. Socle | Outillage, tokens, 26 composants copiés et découplés, tests | Mergé (PR #5) |
+| 2. Fiches | Format de la fiche de documentation d'un composant, puis les 26 fiches FR / EN (§ 8) | À valider |
 | 3. Composants du site | Barre latérale, onglets, aperçu, Personnaliser, tableau des props, bloc de code, interrupteur ; page vitrine | À faire |
 
 ---
@@ -77,7 +77,7 @@ Les 26 briques, rangées par famille. « Briques » : autres fichiers de `src/` 
 | Composant | Briques | Bibliothèque | Utilisé dans KokoDesign |
 |---|---|---|---|
 | `v-reveal` (directive) | — | — | — |
-| `ScrollParallax` | `motion` | GSAP (ScrollTrigger, chargé à la demande) | — |
+| `ScrollParallax` | `motion`, `scroll` | GSAP (ScrollTrigger, chargé à la demande) | — |
 | `ScrollHint` | — | — | — |
 | `DragToSnap` | — | — | — |
 
@@ -95,7 +95,7 @@ Les 26 briques, rangées par famille. « Briques » : autres fichiers de `src/` 
 | `DotList` | — | — | — |
 | `DefinitionList` | — | — | — |
 | `StatBlock` | `v-reveal` | — | — |
-| `BaseTimeline` | `motion`, `BaseTag`, `TextLink` (+ ses briques) | GSAP (ScrollTrigger), vue-router (facultatif) | — |
+| `BaseTimeline` | `scroll`, `motion`, `BaseTag`, `TextLink` (+ ses briques) | GSAP (ScrollTrigger), vue-router (facultatif) | — |
 | `CycleSteps` | `v-reveal` | — | — |
 | `NumberedSteps` | `v-reveal` | — | — |
 | `StickyToc` | — | — | — |
@@ -165,3 +165,39 @@ Déduits de l'architecture UX (§ 3 et § 4) et de la planche de la DA. Spécifi
 
 - `npm run type-check`, `npm run lint`, `npm run format:check` : OK.
 - `npm run test` : 34 tests, repris du Portfolio (briques, composants de base, vague) et complétés pour le découplage (lien sans routeur, textes en props) et les corrections de la revue.
+
+---
+
+## 8. Fiches de documentation (lot 2)
+
+Une fiche par composant, à côté de lui : `LetterReveal.vue` et `LetterReveal.doc.ts` (`src/directives/reveal.doc.ts` pour `v-reveal`). Format : `src/docs/fiche.ts`.
+
+| Champ | Sert à |
+|---|---|
+| `name`, `family`, `order` | Navigation, index, adresse (le slug est le nom en kebab-case) |
+| `usage` | Phrase d'usage, moins de 15 mots |
+| `fond`, `frame`, `screen` | Aperçu : fond de départ, cadre, hauteur d'un écran |
+| `props`, `slots`, `events` | Tableaux de référence |
+| `controls` | « Personnaliser » : texte, nombre borné, booléen, liste |
+| `a11y`, `reduced`, `limits` | Encadré « Accessibilité et limites » |
+| `demo`, `bind`, `code` | Facultatifs : démo dédiée, réglages transformés, code d'appel écrit à la main |
+
+Tous les textes sont en français et en anglais (`l('…', '…')`).
+
+**Ce qui n'est pas dans la fiche, parce que lu dans le code** (`src/docs/sources.ts`) : les fichiers à copier avec le composant et les bibliothèques à installer. Le code d'utilisation est lui aussi généré à partir des réglages (`src/docs/usage.ts`).
+
+**Ajouter un composant** : créer `MonComposant.vue` et `MonComposant.doc.ts` dans le dossier de sa famille. `tests/unit/fiches.test.ts` échoue si la fiche manque, si une option, un slot ou un événement diffère du code, si une valeur par défaut est fausse, ou si le code d'utilisation ne compile pas.
+
+**Correction du socle** : `loadScrollTrigger` passe de `motion.ts` à `scroll.ts`. Avant, `LetterReveal`, `TopoBackground` et `BentoGrid` copiés seuls ne compilaient pas sans GSAP, à cause de l'import dans `motion.ts`.
+
+### Corrections de la revue du lot 2
+
+Ces défauts viennent du Portfolio : à reporter là-bas aussi.
+
+| Fichier | Défaut | Correction |
+|---|---|---|
+| `useTopography` | Changer la vitesse faisait sauter les courbes ; une boîte de 300 × 150 px restait vide | Le temps avance au rythme de la vitesse ; première mesure toujours faite |
+| `v-reveal` | Un bloc dans les derniers 10 % d'une page qui ne défile plus restait caché | Plus de marge : il apparaît dès son arrivée à l'écran |
+| `BaseTimeline` | En bas de page, le fil et les derniers repères ne se terminaient pas | Ils se terminent au plus tard à la fin du défilement |
+| `NumberedSteps` | Chiffres invisibles sur le fond violet vif | `--color-highlight`, qui suit le fond (lime sur les fonds sombres) |
+| `DragToSnap` | Logé, l'élément se décalait de sa cible au redimensionnement | Il suit sa cible |

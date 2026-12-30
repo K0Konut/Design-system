@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { loadScrollTrigger, number } from '../../composables/motion'
+import { number } from '../../composables/motion'
+import { loadScrollTrigger } from '../../composables/scroll'
 
 /* Ce qu'il enveloppe glisse plus lentement que le scroll et s'estompe pendant que sa section quitte l'écran
    (design system § ScrollParallax). Seuls transform et opacity bougent ; ScrollTrigger est chargé à la demande ;

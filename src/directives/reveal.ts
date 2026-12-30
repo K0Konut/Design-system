@@ -27,7 +27,8 @@ export const vReveal: Directive<HTMLElement, number | undefined> = {
     el.classList.add('reveal')
     if (value) el.style.setProperty('--i', String(value))
     if (!('IntersectionObserver' in window)) return
-    observer ??= new IntersectionObserver(onEntries, { rootMargin: '0px 0px -10% 0px' })
+    // Sans marge : un bloc en bas d'une page qui ne défile plus resterait caché
+    observer ??= new IntersectionObserver(onEntries)
     observer.observe(el)
   },
   unmounted(el) {

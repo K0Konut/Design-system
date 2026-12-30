@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
-import { loadScrollTrigger } from '../../composables/motion'
+import { loadScrollTrigger } from '../../composables/scroll'
 import BaseTag from './BaseTag.vue'
 import TextLink from './TextLink.vue'
 
@@ -59,7 +59,13 @@ async function animate() {
   live.value = !!loaded
   if (!loaded) return
   const { gsap, ScrollTrigger } = loaded
-  // Le fil et les repères partagent la même ligne : 65 % de la hauteur de l'écran
+  /* Le fil et les repères partagent la même ligne : 65 % de la hauteur de l'écran. En bas de page, ce qui ne
+     peut plus l'atteindre se termine à la fin du défilement. */
+  const reach = (node: Element, edge: 'top' | 'bottom') => () =>
+    Math.min(
+      node.getBoundingClientRect()[edge] + scrollY - innerHeight * 0.65,
+      ScrollTrigger.maxScroll(window) - 1,
+    )
   ctx = gsap.context(() => {
     gsap.fromTo(
       '.fill',
@@ -67,13 +73,18 @@ async function animate() {
       {
         scaleY: 1,
         ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top 65%', end: 'bottom 65%', scrub: 0.4 },
+        scrollTrigger: {
+          trigger: el,
+          start: reach(el, 'top'),
+          end: reach(el, 'bottom'),
+          scrub: 0.4,
+        },
       },
     )
     for (const step of el.querySelectorAll(':scope > ol > li')) {
       ScrollTrigger.create({
         trigger: step,
-        start: 'top 65%',
+        start: reach(step, 'top'),
         onEnter: () => step.classList.add('on'),
         onLeaveBack: () => step.classList.remove('on'),
       })

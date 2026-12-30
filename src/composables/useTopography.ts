@@ -64,6 +64,8 @@ export function startTopography(
   options: TopographyOptions,
 ): (() => void) | undefined {
   const canvas = document.createElement('canvas')
+  // Pas les 300 × 150 par défaut : une boîte de cette taille ne serait jamais mesurée ni dessinée
+  canvas.width = canvas.height = 0
   const gl = canvas.getContext('webgl2', {
     alpha: true,
     premultipliedAlpha: true,
@@ -108,10 +110,10 @@ export function startTopography(
   const resolution = gl.getUniformLocation(program, 'iResolution')
   const values = new Float32Array(16)
 
+  /** Temps de l'ondulation : il avance au rythme de la vitesse, qui peut donc changer sans saut */
   let time = STILL_TIME
   const draw = () => {
-    for (let i = 0; i < 16; i++)
-      values[i] = MORPH * Math.sin(time * options.speed * RATES[i]! + CONTROLS[i]!)
+    for (let i = 0; i < 16; i++) values[i] = MORPH * Math.sin(time * RATES[i]! + CONTROLS[i]!)
     gl.uniform4fv(controls, values)
     gl.clear(gl.COLOR_BUFFER_BIT)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
@@ -120,13 +122,12 @@ export function startTopography(
   const reduced = reducedMotion()
   let frame = 0
   let visible = false
-  let origin = 0
   let previous = 0
   const loop = (now: number) => {
     frame = requestAnimationFrame(loop)
     if (now - previous < FRAME_MS) return
+    time += ((now - previous) / 1000) * options.speed
     previous = now
-    time = (now - origin) / 1000
     draw()
   }
   // Une seule règle pour tourner ou s'arrêter
@@ -136,7 +137,8 @@ export function startTopography(
       frame = 0
     } else if (!frame) {
       frame = requestAnimationFrame((now) => {
-        origin = now - time * 1000
+        // Reprise après une pause : le temps passé caché ne compte pas
+        previous = now
         loop(now)
       })
     }

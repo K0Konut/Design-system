@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 /* Un élément à glisser jusqu'à une cible, où il se loge (design system § DragToSnap) : souris ou doigt
    (Pointer Events, bouton principal d'un seul pointeur), ou Entrée / Espace / appui bref, qui le logent
@@ -56,6 +56,13 @@ function place() {
   placed.value = true
   emit('snap')
 }
+
+// Logé, il suit sa cible quand la mise en page change
+const follow = () => {
+  if (placed.value) offset.value = toTarget()
+}
+onMounted(() => addEventListener('resize', follow))
+onBeforeUnmount(() => removeEventListener('resize', follow))
 
 function onDown(event: PointerEvent) {
   if (placed.value || props.disabled || !event.isPrimary || event.button !== 0) return
