@@ -43,9 +43,12 @@ const slices = (lang: Lang) => TIMELINE[lang].map((_, i) => TIMELINE[lang].slice
 const TIMELINES = { fr: slices('fr'), en: slices('en') }
 export const timeline = (count: number, lang: Lang) => TIMELINES[lang][count - 1] ?? TIMELINE[lang]
 
-/** « a, b, c » → ['a', 'b', 'c'] */
-export const list = (text: unknown) =>
-  String(text)
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
+/** « a, b, a » → ['a', 'b'] : sans doublon, les noms servent de clés */
+export const list = (text: unknown) => [
+  ...new Set(
+    String(text)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  ),
+]

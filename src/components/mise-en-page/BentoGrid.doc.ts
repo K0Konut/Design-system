@@ -67,6 +67,14 @@ export default {
   code: (v, lang) => ({
     script: `const cards = ${literal(STEPS[lang].slice(0, Number(v.count)))}`,
     template: `<BentoGrid${v.glow ? ' glow' : ''}${v.reach === 320 ? '' : ` :reach="${v.reach}"`}${v.tilt === 3 ? '' : ` :tilt="${v.tilt}"`}>\n  <article v-for="card in cards" :key="card.title" class="card">\n    <DeviceFrame device="browser" :label="card.title" />\n    <div>\n      <h3>{{ card.title }}</h3>\n      <p>{{ card.text }}</p>\n    </div>\n  </article>\n</BentoGrid>`,
+    style: `.card {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}`,
   }),
   a11y: l(
     'Une vraie liste. La lueur est décorative et n’existe qu’à la souris.',

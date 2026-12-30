@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { compileTemplate, parse } from 'vue/compiler-sfc'
 import { ENTRIES, initialValues, loadDemo, propsOf } from '../../src/docs/catalogue'
 import type { Lang, Localized } from '../../src/docs/fiche'
+import { list } from '../../src/docs/samples'
 import { dependencies, parseImports, source } from '../../src/docs/sources'
 import { literal, usageCode } from '../../src/docs/usage'
 import { vReveal } from '../../src/directives/reveal'
@@ -150,4 +151,16 @@ describe('code d’utilisation', () => {
     expect(code).toContain('&lt;b>&#123;&#123; x }}')
     expect(literal("l'été")).toBe("'l\\'été'")
   })
+
+  it('garde un fichier valide quand un texte contient une balise script fermante', () => {
+    const sheet = ENTRIES.find((e) => e.name === 'DefinitionList')!
+    const code = usageCode(sheet, { ...initialValues(sheet, 'fr'), note: '</script>' }, 'fr')
+    const { descriptor, errors } = parse(code)
+    expect(errors).toEqual([])
+    expect(descriptor.scriptSetup!.content).toContain('<\\/script>')
+  })
+})
+
+it('retire les noms en double d’une liste : ils servent de clés', () => {
+  expect(list('Vue, Nuxt, , Vue')).toEqual(['Vue', 'Nuxt'])
 })

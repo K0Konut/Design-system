@@ -68,7 +68,27 @@ export default {
   ],
   code: (v, lang) => ({
     script: `import { ref } from 'vue'\n\nconst target = ref<HTMLElement>()\nconst near = ref(false)`,
-    template: `<div ref="target" :class="{ near }" />\n<DragToSnap\n  v-slot="{ placed }"\n  :target="target"\n${v.reach === 40 ? '' : `  :reach="${v.reach}"\n`}  label="${lang === 'fr' ? 'Glisser vers la cible' : 'Drag to the target'}"\n  @near="near = $event"\n>\n  <span :class="{ placed }" />\n</DragToSnap>`,
+    template: `<div ref="target" :class="['slot', { near }]" />\n<DragToSnap\n  v-slot="{ placed }"\n  :target="target"\n${v.reach === 40 ? '' : `  :reach="${v.reach}"\n`}  label="${lang === 'fr' ? 'Glisser vers la cible' : 'Drag to the target'}"\n  @near="near = $event"\n>\n  <span :class="['brick', { placed }]" />\n</DragToSnap>`,
+    style: `.slot,
+.brick {
+  display: block;
+  width: 6rem;
+  height: 4rem;
+  border-radius: var(--radius-md);
+}
+.slot {
+  margin-bottom: var(--space-7);
+  border: var(--border-strong) dashed var(--color-text);
+}
+.slot.near {
+  border-style: solid;
+}
+.brick {
+  background: var(--color-text);
+}
+.brick.placed {
+  background: var(--color-action);
+}`,
   }),
   a11y: l(
     'C’est un vrai bouton : Entrée, Espace ou un appui bref logent l’élément sans glisser.',

@@ -65,5 +65,5 @@ export interface Fiche {
   /** Réglages → options du composant (par défaut : les mêmes clés) */
   bind?: (values: Values, lang: Lang) => Record<string, unknown>
   /** Code d'appel écrit à la main, quand il ne se déduit pas des options */
-  code?: (values: Values, lang: Lang) => { template: string; script?: string }
+  code?: (values: Values, lang: Lang) => { template: string; script?: string; style?: string }
 }

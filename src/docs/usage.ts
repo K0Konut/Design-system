@@ -16,7 +16,12 @@ export const escapeText = (value: unknown) =>
 export function literal(value: unknown, indent = ''): string {
   const inner = `${indent}  `
   if (typeof value === 'string')
-    return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n')}'`
+    return `'${value
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/\n/g, '\\n')
+      // Une balise fermante, même dans une chaîne, terminerait le bloc script
+      .replace(/<\/script/gi, '<\\/script')}'`
   if (Array.isArray(value))
     return `[\n${value.map((v) => `${inner}${literal(v, inner)},\n`).join('')}${indent}]`
   if (value && typeof value === 'object')
@@ -54,11 +59,14 @@ function deduce(entry: Fiche, values: Values, lang: Lang) {
 }
 
 export function usageCode(entry: Fiche, values: Values, lang: Lang): string {
-  const { template, script } = entry.code?.(values, lang) ?? deduce(entry, values, lang)
+  const { template, script, style } = {
+    style: '',
+    ...(entry.code?.(values, lang) ?? deduce(entry, values, lang)),
+  }
   const imports = ENTRIES.filter((e) => new RegExp(`<${e.name}\\b`).test(template)).map(
     (e) => `import ${e.name} from './${e.file}'`,
   )
   const head = [imports.join('\n'), script].filter(Boolean).join('\n\n')
   const body = template.replace(/^(?=.)/gm, '  ')
-  return `${head ? `<script setup lang="ts">\n${head}\n</script>\n\n` : ''}<template>\n${body}\n</template>\n`
+  return `${head ? `<script setup lang="ts">\n${head}\n</script>\n\n` : ''}<template>\n${body}\n</template>\n${style ? `\n<style scoped>\n${style}\n</style>\n` : ''}`
 }
