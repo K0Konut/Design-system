@@ -121,6 +121,11 @@ function onMove(event: PointerEvent) {
   mouse.moved = true
 }
 
+/** Sans boucle, rien ne relit les couleurs : la fin de leur transition dit que le fond a changé */
+function onColour() {
+  if (reduced?.matches) draw()
+}
+
 let observer: ResizeObserver | undefined
 function resize() {
   const el = canvas.value
@@ -167,7 +172,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <canvas ref="canvas" class="wall" :style="{ caretColor: `var(--${tone})` }" aria-hidden="true" />
+  <canvas
+    ref="canvas"
+    class="wall"
+    :style="{ caretColor: `var(--${tone})` }"
+    aria-hidden="true"
+    @transitionend="onColour"
+  />
 </template>
 
 <style scoped>
@@ -180,5 +191,9 @@ onBeforeUnmount(() => {
   height: 100%;
   pointer-events: none;
   color: var(--color-text);
+  /* Imperceptible : elle ne sert qu'à prévenir (onColour) */
+  transition:
+    color 1ms,
+    caret-color 1ms;
 }
 </style>

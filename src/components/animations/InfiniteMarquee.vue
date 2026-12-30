@@ -5,7 +5,7 @@ import BaseIcon from '../ui/BaseIcon.vue'
 
 /* Bandeau qui défile sans fin. Il s'arrête au survol, au focus et avec son bouton : un mouvement de plus de cinq
    secondes doit pouvoir être mis en pause (WCAG 2.2.2). */
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /** Vitesse (px par seconde) */
     speed?: number
@@ -17,7 +17,12 @@ withDefaults(
   { speed: 60, pauseLabel: 'Arrêter le défilement', playLabel: 'Relancer le défilement' },
 )
 
+/** Distance gardée avec le bord (px) : la place de l'anneau de focus */
+const EDGE = 8
+
 const root = ref<HTMLElement>()
+const frame = ref<HTMLElement>()
+const track = ref<HTMLElement>()
 const groups = ref<HTMLElement[]>([])
 const width = ref(0)
 /** Assez d'exemplaires pour couvrir le bandeau pendant que le premier en sort */
@@ -36,13 +41,26 @@ onMounted(() => {
   if (groups.value[0]) observer.observe(groups.value[0])
 })
 onBeforeUnmount(() => observer?.disconnect())
+/** Au clavier, l'élément visé peut être sorti du bandeau : on avance le défilement jusqu'à lui */
+function onFocus(event: FocusEvent) {
+  const item = (event.target as HTMLElement).getBoundingClientRect()
+  const view = frame.value?.getBoundingClientRect()
+  const start = track.value?.getBoundingClientRect().left
+  const animation = track.value?.getAnimations()[0]
+  if (!view || start === undefined || !animation || !width.value) return
+  if (item.left >= view.left && item.right <= view.right) return
+  const progress = Math.max(0, item.left - start - EDGE) / width.value
+  const duration = Number(animation.effect?.getComputedTiming().duration)
+  animation.currentTime = (props.reverse ? 1 - progress : progress) * duration
+}
 useOnScreen(root, (on) => (visible.value = on))
 </script>
 
 <template>
   <div ref="root" :class="['marquee', { reverse, paused: paused || !visible }]">
-    <div class="window">
+    <div ref="frame" class="window" @focusin="onFocus">
       <div
+        ref="track"
         class="track"
         :style="{ '--shift': `${-width}px`, '--time': `${width / (speed || 1)}s` }"
       >
@@ -69,9 +87,14 @@ useOnScreen(root, (on) => (visible.value = on))
 .marquee {
   --gap: var(--space-6);
   position: relative;
+  width: 100%;
+  min-width: 0;
 }
 .window {
-  overflow: hidden;
+  /* clip : le focus ne peut pas le faire défiler. inline-size : les copies n'élargissent pas le bandeau,
+     qui sinon en ajouterait sans fin */
+  overflow: clip;
+  contain: inline-size;
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 .track {
@@ -115,6 +138,10 @@ button {
 }
 button:hover {
   color: var(--color-text);
+}
+/* L'élément visé au clavier peut être au bord : pas d'estompe sur lui */
+.window:focus-within {
+  mask-image: none;
 }
 /* Animations réduites : une liste ordinaire, à la ligne */
 @media (prefers-reduced-motion: reduce) {

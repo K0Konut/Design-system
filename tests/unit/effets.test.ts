@@ -50,6 +50,7 @@ it('CountUp arrive à la valeur exacte et donne toujours la valeur finale à lir
   expect(w.get('.now').text()).not.toBe('1,234.5')
   await vi.advanceTimersByTimeAsync(400)
   expect(w.get('.now').text()).toBe('1,234.5')
+  expect(w.find('.begun').exists()).toBe(false)
 })
 
 it('en animations réduites, montre l’état final et ne lance rien', async () => {
@@ -71,6 +72,6 @@ it('ClickSpark lance ses éclats puis les retire', async () => {
   const w = mount(ClickSpark, { props: { count: 5 }, slots: { default: '<button>Ok</button>' } })
   await w.get('button').trigger('click')
   expect(w.findAll('.burst i')).toHaveLength(5)
-  await w.get('.burst').trigger('animationend')
+  await vi.advanceTimersByTimeAsync(1000)
   expect(w.find('.burst').exists()).toBe(false)
 })

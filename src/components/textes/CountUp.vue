@@ -21,6 +21,8 @@ const props = withDefaults(
 
 const root = ref<HTMLElement>()
 const now = ref(props.value)
+/** Départ du défilement en cours : il réserve sa place, s'il est plus long que l'arrivée */
+const begun = ref<number>()
 const formatter = computed(
   () =>
     new Intl.NumberFormat(props.locale, {
@@ -35,6 +37,7 @@ function play(start: number) {
   stop()
   if (reducedMotion().matches) {
     now.value = props.value
+    begun.value = undefined
     return
   }
   const ease = cubicEase('--ease-out')
@@ -45,14 +48,15 @@ function play(start: number) {
     // La valeur exacte à la fin, sans l'arrondi de la courbe
     now.value = p < 1 ? start + (props.value - start) * ease(p) : props.value
     if (p < 1) frame = requestAnimationFrame(step)
+    else begun.value = undefined
   }
-  now.value = start
+  now.value = begun.value = start
   frame = requestAnimationFrame(step)
 }
 
 let seen = false
 onMounted(() => {
-  if (!reducedMotion().matches) now.value = props.from
+  if (!reducedMotion().matches) now.value = begun.value = props.from
 })
 useOnScreen(root, (visible) => {
   if (!visible || seen) return
@@ -70,24 +74,29 @@ onBeforeUnmount(stop)
 <template>
   <span ref="root" class="count">
     <span class="final">{{ formatter.format(value) }}</span>
+    <span v-if="begun !== undefined" class="begun" aria-hidden="true">{{
+      formatter.format(begun)
+    }}</span>
     <span class="now" aria-hidden="true">{{ formatter.format(now) }}</span>
   </span>
 </template>
 
 <style scoped>
 .count {
-  position: relative;
-  display: inline-block;
+  display: inline-grid;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+/* Superposés : la place est celle du plus long */
+.count > * {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+.begun {
+  visibility: hidden;
 }
 /* Transparent plutôt que caché : il reste lu */
 .final {
   -webkit-text-fill-color: transparent;
-}
-.now {
-  position: absolute;
-  inset: 0;
-  text-align: center;
 }
 </style>

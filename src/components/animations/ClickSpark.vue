@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import { reducedMotion } from '../../composables/motion'
 
 /* Des éclats de brique jaillissent sous le clic, puis retombent. Le contenu garde ses clics. */
@@ -17,16 +17,21 @@ const TONES = ['highlight', 'detail', 'text']
 const root = ref<HTMLElement>()
 const bursts = ref<{ id: number; x: number; y: number; bits: Record<string, string>[] }[]>([])
 let id = 0
+/** Un peu plus que l'animation. Pas « animationend » : il ne vient pas si le contenu est caché entre-temps */
+const LIFE = 700
+const timers = new Set<ReturnType<typeof setTimeout>>()
 
 function onClick(event: MouseEvent) {
-  if (!root.value || reducedMotion().matches) return
+  if (!root.value || props.count < 1 || reducedMotion().matches) return
   const box = root.value.getBoundingClientRect()
-  // Au clavier, le clic n'a pas de position : les éclats partent du centre
+  // Au clavier, le clic n'a pas de position : les éclats partent du centre de l'élément activé
+  const on = (event.target as Element).getBoundingClientRect()
   const keyboard = event.detail === 0
+  const burst = id++
   bursts.value.push({
-    id: id++,
-    x: keyboard ? box.width / 2 : event.clientX - box.left,
-    y: keyboard ? box.height / 2 : event.clientY - box.top,
+    id: burst,
+    x: (keyboard ? on.left + on.width / 2 : event.clientX) - box.left,
+    y: (keyboard ? on.top + on.height / 2 : event.clientY) - box.top,
     bits: Array.from({ length: props.count }, (_, i) => {
       const angle = ((i + Math.random() * 0.6) / props.count) * 2 * Math.PI
       const far = props.reach * (0.6 + Math.random() * 0.4)
@@ -38,8 +43,13 @@ function onClick(event: MouseEvent) {
       }
     }),
   })
+  const timer = setTimeout(() => {
+    timers.delete(timer)
+    bursts.value = bursts.value.filter((b) => b.id !== burst)
+  }, LIFE)
+  timers.add(timer)
 }
-const clear = (done: number) => (bursts.value = bursts.value.filter((b) => b.id !== done))
+onBeforeUnmount(() => timers.forEach(clearTimeout))
 </script>
 
 <template>
@@ -51,7 +61,6 @@ const clear = (done: number) => (bursts.value = bursts.value.filter((b) => b.id 
       class="burst"
       :style="{ left: `${burst.x}px`, top: `${burst.y}px` }"
       aria-hidden="true"
-      @animationend="clear(burst.id)"
     >
       <i v-for="(bit, i) in burst.bits" :key="i" :style="bit" />
     </span>
