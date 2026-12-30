@@ -12,6 +12,7 @@ export default {
     'A page section with its background, title and introduction.',
   ),
   fond: 'nuit',
+  bleed: true,
   props: [
     {
       name: 'fond',

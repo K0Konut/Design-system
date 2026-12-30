@@ -9,6 +9,7 @@ export default {
     'Letters rise one by one, then settle.',
   ),
   fond: 'violet',
+  replay: true,
   frame:
     'display: grid; place-items: center; min-height: 16rem; text-align: center; font-family: var(--font-display); font-size: var(--text-h1); line-height: var(--leading-display)',
   props: [

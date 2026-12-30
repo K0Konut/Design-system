@@ -11,6 +11,7 @@ export default {
     'The steps of a cycle, on a ring that loops back.',
   ),
   fond: 'vif',
+  wide: true,
   demo: () => import('../../docs/demos/CycleStepsDemo.vue'),
   props: [
     {

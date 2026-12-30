@@ -9,6 +9,8 @@ export default {
     'A quiet line shows that the page goes on below.',
   ),
   fond: 'violet',
+  bleed: true,
+  replay: true,
   frame: 'position: relative; height: 14rem',
   props: [
     {

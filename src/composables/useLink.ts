@@ -32,7 +32,8 @@ export function useLink(props: LinkProps) {
     if (!props.href) return { type: 'button' }
     return {
       href: props.href,
-      download: props.download || undefined,
+      // Vide : le fichier garde son nom (« true » deviendrait le nom du fichier)
+      download: props.download ? '' : undefined,
       target: external.value ? '_blank' : undefined,
       rel: external.value ? 'noopener' : undefined,
     }

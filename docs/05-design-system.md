@@ -12,7 +12,7 @@ La phase se fait en trois lots, un par PR :
 |---|---|---|
 | 1. Socle | Outillage, tokens, 26 composants copiés et découplés, tests | Mergé (PR #5) |
 | 2. Fiches | Format de la fiche de documentation d'un composant, puis les 26 fiches FR / EN (§ 8) | À valider |
-| 3. Composants du site | Barre latérale, onglets, aperçu, Personnaliser, tableau des props, bloc de code, interrupteur ; page vitrine | À faire |
+| 3. Composants du site | Barre latérale, onglets, aperçu, Personnaliser, tableau des props, bloc de code, interrupteur ; page vitrine (§ 9) | À valider |
 
 ---
 
@@ -201,3 +201,25 @@ Ces défauts viennent du Portfolio : à reporter là-bas aussi.
 | `BaseTimeline` | En bas de page, le fil et les derniers repères ne se terminaient pas | Ils se terminent au plus tard à la fin du défilement |
 | `NumberedSteps` | Chiffres invisibles sur le fond violet vif | `--color-highlight`, qui suit le fond (lime sur les fonds sombres) |
 | `DragToSnap` | Logé, l'élément se décalait de sa cible au redimensionnement | Il suit sa cible |
+
+---
+
+## 9. Composants du site (lot 3)
+
+Dans `src/components/site/`, sans fiche : ils ne sont pas faits pour être copiés. Leurs textes sont dans `src/docs/ui.ts`.
+
+| Composant | Précisions par rapport au § 6 |
+|---|---|
+| `SiteHeader` | Porte aussi le menu mobile (`<dialog>` natif : Échap ferme, le focus revient au bouton) |
+| `DocSidebar` | La même liste sur bureau et dans le menu mobile ; lignes de 32 px à la souris, 44 px au doigt |
+| `DocTabs` | Flèches, Début, Fin ; l'aperçu reste monté quand on passe au code |
+| `DemoPreview` | Iframe sur `/apercu/:lang/:slug` : points de rupture, défilement et animations réduites propres à la démo. Une fiche `wide` garde 1040 px de large, réduits à la colonne, pour montrer sa version bureau |
+| `DemoControls` | Curseurs bornés, listes, champs de 80 caractères au plus, interrupteurs |
+| `CodeBlock` | Coloration maison (`src/docs/highlight.ts`), sans dépendance ; un échec de copie est dit à l'écran |
+| `SourceFile` | Ajout : un fichier à copier, replié, chargé à l'ouverture (Dépendances, Utiliser un composant) |
+| `TokenName` | Ajout : nom d'un token, un clic copie `var(--nom)` |
+| `DocText` | Ajout : texte d'une fiche, le code entre accents graves |
+
+La page vitrine est la page Design system du site : noms et valeurs lus dans `tokens.css`, contrastes mesurés dans la page.
+
+Ajouts au socle : `--font-mono` et la police JetBrains Mono, `--doc-width`, l'icône `replay`.

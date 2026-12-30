@@ -22,7 +22,8 @@ function observe() {
       const passed = blocks.filter((block) => block.getBoundingClientRect().top <= line)
       current.value = passed.pop()?.id ?? props.items[0]?.id
     },
-    { rootMargin: '0px 0px -67% 0px' },
+    // `root` : dans une iframe, la marge se mesure sur elle et non sur la page qui la contient
+    { root: document, rootMargin: '0px 0px -67% 0px' },
   )
   for (const block of blocks) observer.observe(block)
 }

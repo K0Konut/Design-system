@@ -4,7 +4,7 @@
 const raw = import.meta.glob<string>(
   [
     '../{components,composables,directives}/**/*.{vue,ts}',
-    '../styles/*.css',
+    '../styles/{tokens,base}.css',
     '!../**/*.doc.ts',
     '!../components/site/**',
   ],

@@ -16,14 +16,14 @@ const FONDS = ['lime', 'rose', 'creme', 'vif', 'nuit'] as const
       as="article"
       :fond="FONDS[i]"
     >
-      <h3 class="display">{{ step.title }}</h3>
+      <h2 class="display">{{ step.title }}</h2>
       <p>{{ step.text }}</p>
     </PosterCard>
   </PosterGrid>
 </template>
 
 <style scoped>
-h3 {
+h2 {
   font-size: var(--text-h3);
 }
 p {

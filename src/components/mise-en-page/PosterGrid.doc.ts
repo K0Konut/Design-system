@@ -11,6 +11,7 @@ export default {
     'A grid of cards pasted askew, like posters.',
   ),
   fond: 'violet',
+  wide: true,
   demo: () => import('../../docs/demos/PosterGridDemo.vue'),
   props: [
     {

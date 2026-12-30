@@ -36,3 +36,5 @@
 | 2026-12-30 | Une fiche typée à côté de chaque composant (`X.doc.ts`), au lieu d'un dossier par composant (écart avec l'UX § 5) | Garde les dossiers par famille ; deux fichiers à créer, rien d'autre |
 | 2026-12-30 | Dépendances et code d'utilisation lus dans le code, pas écrits dans la fiche | Ils ne peuvent pas se périmer |
 | 2026-12-30 | `loadScrollTrigger` dans son propre fichier (`scroll.ts`) | Principe « copiable seul » : pas de GSAP pour une brique qui n'en a pas besoin |
+| 2026-12-30 | Aperçu dans une iframe, avec une largeur de bureau réduite pour les démos `wide` | Sinon les versions bureau ne se verraient pas : la colonne fait moins de 1024 px |
+| 2026-12-30 | Coloration du code faite maison, sans Shiki | Quatre teintes suffisent ; pas de dépendance |
