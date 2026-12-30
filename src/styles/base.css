@@ -194,6 +194,47 @@ svg {
   color: var(--color-text);
 }
 
+/* Boîte d'un champ : BaseInput, BaseSelect, ou un contrôle natif posé dans BaseField */
+.control {
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-strong) solid var(--color-text-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  line-height: var(--leading-snug);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+.control::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+.control:enabled:hover {
+  border-color: var(--color-text);
+}
+.control:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+.control[aria-invalid='true'] {
+  border-color: var(--color-detail);
+  border-width: var(--focus-width);
+}
+
+/* Ce que dessine le navigateur (calendrier, flèches, barres de défilement) suit la clarté du fond */
+.fond-nuit,
+.fond-violet,
+.fond-vif {
+  color-scheme: dark;
+}
+.fond-lime,
+.fond-rose,
+.fond-creme {
+  color-scheme: light;
+}
+
 /* Apparition au scroll (directive v-reveal) : la propriété « translate », séparée de « transform »,
    se cumule avec les inclinaisons et les positionnements des composants */
 .reveal {

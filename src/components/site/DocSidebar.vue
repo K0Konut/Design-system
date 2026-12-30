@@ -54,7 +54,7 @@ a {
   color: var(--color-text-muted);
   text-decoration: none;
 }
-/* À la souris, la liste se resserre : 26 noms doivent tenir sous les yeux */
+/* À la souris, la liste se resserre : 34 noms doivent tenir sous les yeux */
 @media (pointer: fine) {
   a {
     min-height: 32px;

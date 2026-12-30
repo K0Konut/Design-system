@@ -9,7 +9,7 @@ export type Lang = 'fr' | 'en'
 export type Localized = Record<Lang, string>
 export const l = (fr: string, en: string): Localized => ({ fr, en })
 
-export const FAMILIES = ['fonds', 'textes', 'animations', 'composants', 'mise-en-page'] as const
+export const FAMILIES = ['fonds', 'textes', 'animations', 'composants', 'formulaires', 'mise-en-page'] as const
 export type Family = (typeof FAMILIES)[number]
 
 export type Values = Record<string, string | number | boolean>

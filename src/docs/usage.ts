@@ -4,7 +4,7 @@ import type { Fiche, Lang, Values } from './fiche'
 /* Onglet Code, « Utilisation » : un fichier .vue complet qui donne ce que montre l'aperçu. */
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
-const attrValue = (value: unknown) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+export const attrValue = (value: unknown) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 /** Texte dans un gabarit : ni balise, ni « {{ » évalué par Vue */
 export const escapeText = (value: unknown) =>
   String(value)
@@ -38,6 +38,10 @@ function deduce(entry: Fiche, values: Values, lang: Lang) {
   const script: string[] = []
   const attrs = entry.props.flatMap(({ name, default: fallback = 'false' }) => {
     const value = bound[name]
+    if (name === 'modelValue') {
+      script.push(`const value = ref(${literal(value)})`)
+      return ['v-model="value"']
+    }
     if (value === undefined || String(value) === fallback) return []
     if (value === true) return [kebab(name)]
     if (typeof value === 'string') return [`${kebab(name)}="${attrValue(value)}"`]
@@ -54,7 +58,7 @@ function deduce(entry: Fiche, values: Values, lang: Lang) {
     template: values.slot
       ? `${open}>${escapeText(values.slot)}</${entry.name}>`
       : `${open}${end}`,
-    script: script.join('\n\n'),
+    script: `${'modelValue' in bound ? "import { ref } from 'vue'\n\n" : ''}${script.join('\n\n')}`,
   }
 }
 
@@ -66,7 +70,9 @@ export function usageCode(entry: Fiche, values: Values, lang: Lang): string {
   const imports = ENTRIES.filter((e) => new RegExp(`<${e.name}\\b`).test(template)).map(
     (e) => `import ${e.name} from './${e.file}'`,
   )
-  const head = [imports.join('\n'), script].filter(Boolean).join('\n\n')
+  const head = [imports.join('\n'), script]
+    .filter(Boolean)
+    .join(script?.startsWith('import') ? '\n' : '\n\n')
   const body = template.replace(/^(?=.)/gm, '  ')
   return `${head ? `<script setup lang="ts">\n${head}\n</script>\n\n` : ''}<template>\n${body}\n</template>\n${style ? `\n<style scoped>\n${style}\n</style>\n` : ''}`
 }

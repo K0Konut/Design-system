@@ -1,11 +1,19 @@
 <script setup lang="ts">
 /* Interrupteur : une vraie case à cocher, lue « interrupteur » ; le slot porte son nom. */
+defineOptions({ inheritAttrs: false })
+defineProps<{ disabled?: boolean }>()
 const on = defineModel<boolean>({ required: true })
 </script>
 
 <template>
-  <label class="switch">
-    <input v-model="on" type="checkbox" role="switch" />
+  <label :class="['switch', $attrs.class, { disabled }]">
+    <input
+      v-model="on"
+      v-bind="{ ...$attrs, class: undefined }"
+      type="checkbox"
+      role="switch"
+      :disabled="disabled"
+    />
     <span><slot /></span>
   </label>
 </template>
@@ -19,7 +27,12 @@ const on = defineModel<boolean>({ required: true })
   align-items: center;
   gap: var(--space-3);
   min-height: var(--target-min);
+  line-height: var(--leading-snug);
   cursor: pointer;
+}
+.disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
 }
 input {
   appearance: none;
@@ -29,9 +42,9 @@ input {
   margin: 0;
   padding: var(--gap);
   border-radius: var(--radius-pill);
-  /* neutral-400 : la forme de l'interrupteur doit se voir à 3:1 sur la surface */
-  background: var(--neutral-400);
-  cursor: pointer;
+  /* text-subtle : la forme de l'interrupteur se voit à 3:1 sur chaque fond */
+  background: var(--color-text-subtle);
+  cursor: inherit;
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 input::after {
@@ -40,13 +53,23 @@ input::after {
   width: var(--knob);
   height: var(--knob);
   border-radius: var(--radius-pill);
-  background: var(--neutral-950);
+  background: var(--color-bg);
   transition: transform var(--duration-move) var(--ease-out);
 }
 input:checked {
   background: var(--color-action);
 }
 input:checked::after {
+  background: var(--color-on-action);
   transform: translateX(var(--travel));
+}
+/* Contrastes forcés (Windows) : les fonds disparaissent, la case du système revient */
+@media (forced-colors: active) {
+  input {
+    appearance: auto;
+  }
+  input::after {
+    content: none;
+  }
 }
 </style>
