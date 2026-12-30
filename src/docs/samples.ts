@@ -68,3 +68,18 @@ export const TABS: Record<Lang, { id: string; label: string; text: string }[]> =
     { id: 'visite', label: 'Visit', text: 'Open the door and listen.' },
   ],
 }
+
+export const MODAL = {
+  fr: {
+    open: 'Retirer la brique',
+    text: 'Le mur tiendra, mais tu devras la reposer à la main.',
+    confirm: 'Retirer',
+    cancel: 'Garder',
+  },
+  en: {
+    open: 'Remove the brick',
+    text: 'The wall will hold, but you will have to put it back by hand.',
+    confirm: 'Remove',
+    cancel: 'Keep',
+  },
+}
