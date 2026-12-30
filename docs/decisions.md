@@ -40,3 +40,4 @@
 | 2026-12-30 | Coloration du code faite maison, sans Shiki | Quatre teintes suffisent ; pas de dépendance |
 | 2026-12-30 | Famille « Formulaires » ajoutée : 7 briques, plus `BaseTabs` (écart avec le PRD § 5 : 5 familles, 26 composants) | Demande de compléter les composants de base ; Input, Switch et Tabs étaient déjà pressentis (PRD § 5 bis) |
 | 2026-12-30 | `BaseModal`, `BaseTooltip`, `BaseAccordion` et `BaseToast` ajoutés (38 composants) | Compléter la base ; éléments natifs du navigateur, sans dépendance |
+| 2026-12-30 | Dix effets ajoutés (48 composants), écrits maison dans l'esprit de react-bits et vue-bits | Plus d'effets à montrer ; aucun code repris, donc aucune licence à suivre |
