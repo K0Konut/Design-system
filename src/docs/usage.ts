@@ -54,9 +54,12 @@ function deduce(entry: Fiche, values: Values, lang: Lang) {
   const open =
     line.length > 80 ? `<${entry.name}\n${attrs.map((a) => `  ${a}\n`).join('')}` : line
   const end = open === line ? ' />' : '/>'
+  const inner = values.slot ? escapeText(values.slot) : entry.inner?.(lang).replace(/^/gm, '  ')
   return {
-    template: values.slot
-      ? `${open}>${escapeText(values.slot)}</${entry.name}>`
+    template: inner
+      ? values.slot
+        ? `${open}>${inner}</${entry.name}>`
+        : `${open}>\n${inner}\n</${entry.name}>`
       : `${open}${end}`,
     script: `${'modelValue' in bound ? "import { ref } from 'vue'\n\n" : ''}${script.join('\n\n')}`,
   }

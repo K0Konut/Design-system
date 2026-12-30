@@ -16,6 +16,11 @@ export const ICONS = {
   ],
   check: [p('M20 6 9 17l-5-5')],
   replay: [p('M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'), p('M3 3v5h5')],
+  pause: [
+    { tag: 'rect', attrs: { x: '14', y: '4', width: '4', height: '16', rx: '1' } },
+    { tag: 'rect', attrs: { x: '6', y: '4', width: '4', height: '16', rx: '1' } },
+  ],
+  play: [p('m6 3 14 9-14 9V3z')],
   menu: [p('M4 6h16'), p('M4 12h16'), p('M4 18h16')],
   x: [p('M18 6 6 18'), p('m6 6 12 12')],
   mail: [

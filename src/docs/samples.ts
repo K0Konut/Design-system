@@ -83,3 +83,18 @@ export const MODAL = {
     cancel: 'Keep',
   },
 }
+
+export const MARQUEE: Record<Lang, string[]> = {
+  fr: ['Cadrer', 'Dessiner', 'Construire', 'Relire', 'Livrer'],
+  en: ['Scope', 'Design', 'Build', 'Review', 'Ship'],
+}
+
+/** Tokens de couleur proposés dans les réglages */
+export const TONES = [
+  'color-highlight',
+  'violet-500',
+  'topo-via',
+  'pink-500',
+  'lime-500',
+  'neutral-50',
+]

@@ -41,7 +41,7 @@ export default {
     },
   ],
   controls: [
-    { key: 'value', label: l('Chiffre', 'Figure'), type: 'text', initial: '38' },
+    { key: 'value', label: l('Chiffre', 'Figure'), type: 'text', initial: '48' },
     {
       key: 'label',
       label: l('Libellé', 'Label'),
@@ -50,7 +50,7 @@ export default {
     },
     { key: 'compare', label: l('Avant / après', 'Before / after'), type: 'boolean', initial: true },
     { key: 'before', label: l('Avant', 'Before'), type: 'number', initial: 10, min: 0, max: 100 },
-    { key: 'after', label: l('Après', 'After'), type: 'number', initial: 38, min: 0, max: 100 },
+    { key: 'after', label: l('Après', 'After'), type: 'number', initial: 48, min: 0, max: 100 },
   ],
   bind: ({ value, label, compare, before, after }, lang) => ({
     value,
