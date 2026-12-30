@@ -100,6 +100,21 @@ Les 26 briques, rangées par famille. « Briques » : autres fichiers de `src/` 
 | `NumberedSteps` | `v-reveal` | — | — |
 | `StickyToc` | — | — | — |
 | `NextLink` | `useLink`, `BaseIcon`, `icons` | vue-router (facultatif) | Page d'un composant (précédent / suivant) |
+| `BaseTabs` | — | — | Page d'un composant (Aperçu / Code) |
+
+### Formulaires
+
+Ajout de KokoDesign (§ 10).
+
+| Composant | Briques | Bibliothèque | Utilisé dans KokoDesign |
+|---|---|---|---|
+| `BaseInput` | `BaseField`, `field` | — | Personnaliser |
+| `BaseSelect` | `BaseField`, `field`, `BaseIcon`, `icons` | — | Personnaliser |
+| `BaseCheckbox` | — | — | — |
+| `BaseRadio` | `BaseField`, `field` | — | — |
+| `BaseSlider` | — | — | Personnaliser |
+| `BaseSwitch` | — | — | Personnaliser |
+| `BaseField` | `field` | — | — |
 
 ### Mise en page
 
@@ -212,9 +227,9 @@ Dans `src/components/site/`, sans fiche : ils ne sont pas faits pour être copi�
 |---|---|
 | `SiteHeader` | Porte aussi le menu mobile (`<dialog>` natif : Échap ferme, le focus revient au bouton) |
 | `DocSidebar` | La même liste sur bureau et dans le menu mobile ; lignes de 32 px à la souris, 44 px au doigt |
-| `DocTabs` | Flèches, Début, Fin ; l'aperçu reste monté quand on passe au code |
+| `DocTabs` | Devenu `BaseTabs`, une brique à copier (§ 10) ; l'aperçu reste monté quand on passe au code |
 | `DemoPreview` | Iframe sur `/apercu/:lang/:slug` : points de rupture, défilement et animations réduites propres à la démo. Une fiche `wide` garde 1040 px de large, réduits à la colonne, pour montrer sa version bureau |
-| `DemoControls` | Curseurs bornés, listes, champs de 80 caractères au plus, interrupteurs |
+| `DemoControls` | Les briques de formulaire (§ 10) ; champs de 80 caractères au plus |
 | `CodeBlock` | Coloration maison (`src/docs/highlight.ts`), sans dépendance ; un échec de copie est dit à l'écran |
 | `SourceFile` | Ajout : un fichier à copier, replié, chargé à l'ouverture (Dépendances, Utiliser un composant) |
 | `TokenName` | Ajout : nom d'un token, un clic copie `var(--nom)` |
@@ -223,3 +238,20 @@ Dans `src/components/site/`, sans fiche : ils ne sont pas faits pour être copi�
 La page vitrine est la page Design system du site : noms et valeurs lus dans `tokens.css`, contrastes mesurés dans la page.
 
 Ajouts au socle : `--font-mono` et la police JetBrains Mono, `--doc-width`, l'icône `replay`.
+
+---
+
+## 10. Formulaires
+
+Sept briques de plus et `BaseTabs` : le catalogue passe de 26 à 34. `BaseSwitch` et `BaseTabs` étaient des composants du site ; ils deviennent copiables, et le site les utilise.
+
+| Règle | Détail |
+|---|---|
+| Natif d'abord | De vrais `input`, `select`, `textarea` et `fieldset`, redessinés : clavier, envoi et vérification du navigateur viennent avec |
+| `v-model` partout | Valeur requise ; les attributs natifs vont au contrôle, `class` va au bloc (`BaseRadio` et `BaseField` : tout va au bloc) |
+| Nom, aide, erreur | `BaseField` les relie au contrôle (`aria-describedby`, `aria-invalid`). L'erreur est un texte ; la couleur `--color-detail` la double |
+| Boîte des champs | Classe `.control` dans `base.css`, à poser aussi sur un contrôle natif (une date, par exemple) |
+| États | Repos, survol, focus, erreur, désactivé (`--disabled-opacity`) ; contrastes forcés de Windows gérés |
+| Mouvement | La poignée du curseur grossit quand on la tient (`--grab-scale`), la coche et le point apparaissent ; fondus seuls en animations réduites |
+
+Ajouts au socle : tokens `--disabled-opacity` et `--grab-scale`, icône `chevron-down`, `color-scheme` selon le fond (le calendrier du navigateur reste visible sur les fonds clairs).
