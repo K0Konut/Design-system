@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
-import { loadScrollTrigger } from '../../composables/motion'
+import { loadScrollTrigger } from '../../composables/scroll'
 import BaseTag from './BaseTag.vue'
 import TextLink from './TextLink.vue'
 
