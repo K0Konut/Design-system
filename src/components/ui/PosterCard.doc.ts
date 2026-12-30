@@ -12,6 +12,7 @@ export default {
     'A card pasted like a poster that straightens on hover.',
   ),
   fond: 'lime',
+  wide: true,
   frame: 'max-width: 24rem; margin-inline: auto; padding-block: var(--space-5)',
   props: [
     {

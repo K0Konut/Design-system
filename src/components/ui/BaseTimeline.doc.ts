@@ -10,6 +10,7 @@ export default {
     'A timeline whose thread is drawn as you scroll.',
   ),
   fond: 'nuit',
+  wide: true,
   screen: true,
   props: [
     {

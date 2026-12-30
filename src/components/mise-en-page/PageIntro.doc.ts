@@ -12,6 +12,7 @@ export default {
     'The top of a page: a title, a sentence, buttons.',
   ),
   fond: 'nuit',
+  bleed: true,
   screen: true,
   props: [
     {

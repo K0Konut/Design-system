@@ -9,6 +9,7 @@ export default {
     'Content moves slower than the page and fades out.',
   ),
   fond: 'violet',
+  bleed: true,
   screen: true,
   demo: () => import('../../docs/demos/ScrollParallaxDemo.vue'),
   props: [

@@ -11,6 +11,8 @@ export default {
     'Contour lines drift slowly behind a section.',
   ),
   fond: 'violet',
+  bleed: true,
+  webgl: true,
   frame: 'position: relative; height: 22rem',
   props: [
     {

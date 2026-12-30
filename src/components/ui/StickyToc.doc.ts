@@ -11,6 +11,7 @@ export default {
     'A table of contents that follows a long read.',
   ),
   fond: 'nuit',
+  wide: true,
   screen: true,
   demo: () => import('../../docs/demos/StickyTocDemo.vue'),
   props: [

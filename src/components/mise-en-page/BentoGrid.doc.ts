@@ -11,6 +11,7 @@ export default {
     'A bento grid whose cards light up near the cursor.',
   ),
   fond: 'nuit',
+  wide: true,
   screen: true,
   demo: () => import('../../docs/demos/BentoGridDemo.vue'),
   props: [

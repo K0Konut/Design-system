@@ -62,6 +62,14 @@ export interface Fiche {
   frame?: string
   /** Aperçu à la hauteur d'un écran : le composant dépend du défilement ou de la hauteur de l'écran */
   screen?: boolean
+  /** La démo touche les bords de l'aperçu (sections pleine largeur, fonds) */
+  bleed?: boolean
+  /** Mise en page propre au bureau (dès 1024 px) : l'aperçu garde cette largeur, un peu réduite */
+  wide?: boolean
+  /** Changer un réglage rejoue l'animation d'entrée */
+  replay?: boolean
+  /** Dessiné en WebGL : l'aperçu prévient si le navigateur ne le gère pas */
+  webgl?: boolean
   /** Réglages → options du composant (par défaut : les mêmes clés) */
   bind?: (values: Values, lang: Lang) => Record<string, unknown>
   /** Code d'appel écrit à la main, quand il ne se déduit pas des options */

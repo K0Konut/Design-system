@@ -9,10 +9,10 @@ defineProps<{ count: number; glow?: boolean; reach?: number; tilt?: number; lang
 
 <template>
   <BentoGrid :glow="glow" :reach="reach" :tilt="tilt">
-    <article v-for="(step, i) in STEPS[lang].slice(0, count)" :key="step.title" class="card">
-      <DeviceFrame :device="i % 2 ? 'phone' : 'browser'" :label="step.title" />
+    <article v-for="step in STEPS[lang].slice(0, count)" :key="step.title" class="card">
+      <DeviceFrame device="browser" :label="step.title" />
       <div>
-        <h3 class="display">{{ step.title }}</h3>
+        <h2 class="display">{{ step.title }}</h2>
         <p>{{ step.text }}</p>
       </div>
     </article>
@@ -30,7 +30,7 @@ defineProps<{ count: number; glow?: boolean; reach?: number; tilt?: number; lang
   background: var(--neutral-900);
   color: var(--neutral-50);
 }
-h3 {
+h2 {
   font-size: var(--card-title, var(--text-h3));
 }
 p {

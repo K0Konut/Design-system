@@ -12,6 +12,8 @@ export default {
     'An organic wave separates two sections with different backgrounds.',
   ),
   fond: 'nuit',
+  bleed: true,
+  demo: () => import('../../docs/demos/SectionWaveDemo.vue'),
   props: [
     {
       name: 'seed',
