@@ -1,0 +1,93 @@
+import { expect, type Page, test } from '@playwright/test'
+
+/* Les gestes d'un visiteur, d'une page à l'autre */
+const canonical = (page: Page) => page.locator('link[rel=canonical]')
+
+test('trouver un composant, le régler et copier son code', async ({ page, browserName }) => {
+  await page.goto('/fr')
+  await page.getByRole('link', { name: 'Parcourir les composants' }).click()
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /^BaseButton/ })
+    .click()
+  await expect(page).toHaveTitle('BaseButton, composant Vue | KokoDesign')
+  await expect(canonical(page)).toHaveAttribute('href', /\/fr\/composants\/base-button$/)
+
+  const demo = page.frameLocator('iframe')
+  await page.getByLabel('Texte', { exact: true }).fill('Salut <b>')
+  await page.getByLabel('Compact').check()
+  await expect(demo.getByText('Salut <b>')).toBeVisible()
+  await page.getByRole('button', { name: 'Lime' }).click()
+  await expect(demo.locator('.demo.fond-lime')).toBeVisible()
+
+  await page.getByRole('tab', { name: 'Aperçu' }).press('ArrowRight')
+  await expect(page.getByRole('tab', { name: 'Code' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('pre').first()).toContainText('Salut &lt;b>')
+  // Seul Chromium laisse un test lire le presse-papiers
+  if (browserName !== 'chromium') return
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.getByRole('button', { name: /Copier Source/ }).click()
+  await expect(page.getByRole('button', { name: /Copié Source/ })).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('defineProps<')
+})
+
+test('changer de langue garde la page', async ({ page }) => {
+  await page.goto('/fr/composants/base-button')
+  await page.getByRole('link', { name: 'EN, English' }).click()
+  await expect(page).toHaveURL('/en/components/base-button')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(canonical(page)).toHaveAttribute('href', /\/en\/components\/base-button$/)
+})
+
+test('le menu mobile s’ouvre, se ferme et rend le focus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto('/fr/composants/letter-reveal')
+  const button = page.getByRole('button', { name: 'Composants' })
+  const menu = page.getByRole('dialog')
+  await expect(async () => {
+    await button.click()
+    await expect(menu).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await expect(button).toBeFocused()
+  await button.click()
+  await menu.getByRole('link', { name: 'BaseTag' }).click()
+  await expect(page).toHaveURL('/fr/composants/base-tag')
+  await expect(menu).toBeHidden()
+})
+
+test('les animations réduites du système s’appliquent à la démo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/fr/composants/letter-reveal')
+  const toggle = page.getByLabel('Animations réduites')
+  await expect(toggle).toBeChecked()
+  await expect(page.locator('iframe')).toHaveAttribute('src', /motion=reduced/)
+  await toggle.uncheck()
+  await expect(page.locator('iframe')).toHaveAttribute('src', /motion=full/)
+})
+
+test('la modale se ferme avec Échap et rend le focus', async ({ page }) => {
+  await page.goto('/apercu/fr/base-modal')
+  const button = page.getByRole('button').first()
+  await button.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(button).toBeFocused()
+})
+
+test('le bandeau défilant s’arrête avec son bouton', async ({ page }) => {
+  await page.goto('/apercu/fr/infinite-marquee')
+  const position = () =>
+    page.locator('.track').evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).e)
+  const start = await position()
+  await expect.poll(position).not.toBe(start)
+  await page.getByRole('button', { name: 'Arrêter le défilement' }).click()
+  // Loin du bandeau, que le survol arrête aussi
+  await page.mouse.move(1, 1)
+  await expect(page.getByRole('button', { name: 'Relancer le défilement' })).toBeVisible()
+  const stopped = await position()
+  await page.waitForTimeout(500)
+  expect(await position()).toBe(stopped)
+})
