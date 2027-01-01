@@ -6,6 +6,8 @@ on:
     branches: [dev, main]
   push:
     branches: [dev]
+  # Relancée par la mise en ligne (deploiement.yml)
+  workflow_call:
 
 permissions:
   contents: read
