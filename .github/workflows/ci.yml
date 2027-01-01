@@ -1,0 +1,75 @@
+# Vérifie chaque PR vers dev ou main, puis dev après chaque merge
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+  # Relancée par la mise en ligne (deploiement.yml)
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Un nouveau push annule la vérification précédente, devenue inutile
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+
+  parcours:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Vérifie aussi les types
+      - run: npm run build
+      - run: npx playwright install --with-deps
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: rapport-playwright
+          path: playwright-report/
+          retention-days: 7
+
+  # Construit l'image et interroge le vrai Nginx ; rien n'est publié
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t kokodesign .
+      - run: docker run -d --name site -p 8080:80 kokodesign
+      - name: Adresses, 404 et en-têtes
+        run: |
+          curl -s --retry 10 --retry-all-errors -o /dev/null localhost:8080/fr
+          verifie() { echo "$1 : $2"; [ "$2" = "$3" ] || { echo "attendu : $3"; exit 1; }; }
+          code() { curl -s -o /dev/null -w '%{http_code}' "localhost:8080$1"; }
+          entete() { curl -sI "localhost:8080$1" | tr -d '\r' | sed -n "s/^$2: //Ip"; }
+          racine() { curl -s -o /dev/null -w '%{redirect_url}' -H "Accept-Language: $1" localhost:8080/; }
+          verifie page "$(code /fr/composants/base-button)" 200
+          verifie inconnue "$(code /en/components/nope)" 404
+          verifie sitemap "$(code /sitemap.xml)" 200
+          verifie français "$(racine fr-FR)" http://localhost:8080/fr
+          verifie allemand "$(racine de)" http://localhost:8080/en
+          verifie cache "$(entete /fr Cache-Control)" no-cache
+          curl -s localhost:8080/en/components/nope | grep -q 'This page does not exist'
+          entete /fr Content-Security-Policy | grep -q "script-src 'self' 'sha256-"

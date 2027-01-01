@@ -1,0 +1,32 @@
+/* Pages de texte du site (Introduction, Utiliser un composant) ; ne fait pas partie des fichiers à copier */
+.prose h1 {
+  font-size: var(--text-h1);
+}
+.prose .lead {
+  margin-top: var(--space-3);
+}
+.prose h2 {
+  margin: var(--space-7) 0 var(--space-3);
+  font-size: var(--text-lead);
+  line-height: var(--leading-snug);
+}
+.prose > :is(p, ul) {
+  max-width: 65ch;
+}
+.prose > ul {
+  padding-left: var(--space-5);
+}
+.prose code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+/* Sans JavaScript (pas de classe .js sur <html>) : tout le contenu se lit, ce qui n'agirait pas disparaît */
+.js .sans-js,
+html:not(.js) :is(.avec-js, button:not(.lisible), [role='tablist']) {
+  display: none !important;
+}
+html:not(.js) [role='tabpanel'][hidden] {
+  display: block;
+}

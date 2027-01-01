@@ -1,0 +1,12 @@
+node_modules
+dist
+test-results
+playwright-report
+*.local
+*.log
+
+# Éditeurs
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store

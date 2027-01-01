@@ -1,0 +1,16 @@
+# Sur le serveur, dans /srv/docker/Projects/kokodesign. Une tâche cron toutes les minutes :
+#   cd /srv/docker/Projects/kokodesign && docker compose up -d --pull always --quiet-pull 2>&1 | grep -v " Running$" | logger -t kokodesign-deploy
+# Retour arrière : IMAGE_TAG=<empreinte du commit> dans .env (même dossier) ; retirer la ligne pour revenir à latest.
+name: kokodesign
+
+services:
+  site:
+    image: ghcr.io/k0konut/design-system:${IMAGE_TAG:-latest}
+    container_name: kokodesign-site
+    restart: unless-stopped
+    # Le réseau de Nginx Proxy Manager, qui joint le conteneur par son nom
+    networks: [npm]
+
+networks:
+  npm:
+    external: true
