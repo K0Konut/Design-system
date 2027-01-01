@@ -59,17 +59,14 @@ useOnScreen(root, (on) => (visible.value = on))
 <template>
   <div ref="root" :class="['marquee', { reverse, paused: paused || !visible }]">
     <div ref="frame" class="window" @focusin="onFocus">
-      <div
-        ref="track"
-        class="track"
-        :style="{ '--shift': `${-width}px`, '--time': `${width / (speed || 1)}s` }"
-      >
+      <div ref="track" class="track" :style="{ '--time': `${width / (speed || 1)}s` }">
         <!-- Les copies ne servent qu'à l'œil : ni lues, ni au clavier -->
         <div
           v-for="n in copies"
           :key="n"
           ref="groups"
           class="group"
+          :style="n > 1 ? { left: `${(n - 1) * 100}%` } : undefined"
           :aria-hidden="n > 1 ? true : undefined"
           :inert="n > 1"
         >
@@ -97,8 +94,10 @@ useOnScreen(root, (on) => (visible.value = on))
   contain: inline-size;
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
+/* Large comme le premier groupe, les copies à sa suite : avancer de 100 % suffit. Une distance en variable dans
+   @keyframes resterait à sa première valeur dans Safari */
 .track {
-  display: flex;
+  position: relative;
   width: max-content;
   animation: marquee var(--time) linear infinite;
 }
@@ -112,14 +111,18 @@ useOnScreen(root, (on) => (visible.value = on))
 }
 .group {
   display: flex;
-  flex: none;
   align-items: center;
   gap: var(--gap);
   padding: var(--space-2) var(--gap) var(--space-2) 0;
 }
+.group[aria-hidden] {
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
 @keyframes marquee {
   to {
-    transform: translateX(var(--shift));
+    transform: translateX(-100%);
   }
 }
 button {
@@ -153,7 +156,6 @@ button:hover {
     animation: none;
   }
   .group {
-    flex: 1;
     flex-wrap: wrap;
     justify-content: center;
     padding-right: 0;

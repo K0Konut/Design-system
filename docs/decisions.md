@@ -43,3 +43,4 @@
 | 2026-12-30 | Dix effets ajoutés (48 composants), écrits maison dans l'esprit de react-bits et vue-bits | Plus d'effets à montrer ; aucun code repris, donc aucune licence à suivre |
 | 2026-12-30 | Pré-rendu avec le rendu serveur de Vue et un script maison, au lieu de vite-ssg | Déjà fourni avec Vue : pas de dépendance de plus |
 | 2026-12-30 | Hébergement sur le modèle du Portfolio (Nginx, image Docker, CSP) | Un seul fonctionnement à connaître sur le serveur |
+| 2026-12-31 | Playwright et axe ajoutés en dépendances de développement ; parcours testés dans Chromium, Firefox et WebKit | Prévu par l’architecture (§ 7) ; WebKit a déjà montré un bandeau immobile dans `InfiniteMarquee` |
