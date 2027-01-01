@@ -91,3 +91,29 @@ test('le bandeau défilant s’arrête avec son bouton', async ({ page }) => {
   await page.waitForTimeout(500)
   expect(await position()).toBe(stopped)
 })
+
+test('le menu se parcourt au clavier, et un clic à côté le ferme', async ({ page }) => {
+  await page.goto('/apercu/fr/base-menu')
+  const button = page.getByRole('button', { name: 'Actions' })
+  await button.focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(page.getByRole('menuitem', { name: 'Renommer' })).toBeFocused()
+  await page.keyboard.press('End')
+  await expect(page.getByRole('menuitem', { name: 'Supprimer' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('menu')).toBeHidden()
+  await expect(button).toBeFocused()
+  await button.click()
+  await expect(page.getByRole('menu')).toBeVisible()
+  await page.mouse.click(5, 300)
+  await expect(page.getByRole('menu')).toBeHidden()
+})
+
+test('un fichier choisi s’affiche à la place de la consigne', async ({ page }) => {
+  await page.goto('/apercu/fr/base-file')
+  await page
+    .getByLabel('Plan du mur')
+    .setInputFiles({ name: 'mur.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') })
+  await expect(page.getByText('mur.pdf')).toBeVisible()
+  await expect(page.getByText('Dépose un fichier ici')).toBeHidden()
+})

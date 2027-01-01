@@ -52,7 +52,7 @@ export default {
       key: 'slot',
       label: l('Phrase', 'Sentence'),
       type: 'text',
-      initial: l('48 briques Vue, prêtes à copier.', '48 Vue bricks, ready to copy.'),
+      initial: l('68 briques Vue, prêtes à copier.', '68 Vue bricks, ready to copy.'),
     },
     { key: 'fond', label: l('Fond', 'Background'), type: 'select', initial: 'vif', options: FONDS },
     { key: 'center', label: l('Centré', 'Centred'), type: 'boolean', initial: false },
