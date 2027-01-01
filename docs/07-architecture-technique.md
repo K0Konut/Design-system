@@ -49,6 +49,14 @@ scripts/csp.ts, docker/     configuration Nginx, image
 - `sitemap.xml` avec les deux langues, `robots.txt`.
 - L'adresse du site est écrite une fois, dans `SITE.url` (`src/docs/ui.ts`).
 
+### Installation par commande
+
+`npx shadcn-vue@latest add https://design.costamask.dev/r/<composant>.json` copie la brique, ses dépendances et les styles dans le projet.
+
+- Le build écrit un fichier `/r/<composant>.json` par brique, depuis le code source (`src/docs/registry.ts`) : rien à tenir à jour à la main.
+- Ni Tailwind ni `components.json` à avoir. Les fichiers identiques sont ignorés ; un fichier modifié n'est remplacé qu'après accord.
+- Limites : les polices (binaires) se copient à la main, et un projet TypeScript sans `vue-router` doit l'installer pour que la vérification des types passe.
+
 ## 5. Hébergement
 
 Serveur personnel, derrière Nginx Proxy Manager (HTTPS), comme le Portfolio. Adresse : `design.costamask.dev`.
