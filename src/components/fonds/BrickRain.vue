@@ -19,23 +19,31 @@ const props = withDefaults(
 const AREA = 1280 * 600
 const WIDTH = 46
 const canvas = ref<HTMLCanvasElement>()
-let bricks: { x: number; y: number; near: number; turn: number; spin: number; lit: boolean }[] = []
+const bricks: { x: number; y: number; near: number; turn: number; spin: number; lit: boolean }[] =
+  []
 let width = 0
 let height = 0
 
 const { redraw } = useCanvasLoop(canvas, {
   resize(w, h) {
+    // Les briques déjà là gardent leur place relative : un redimensionnement ne rebat pas le fond
+    for (const brick of bricks) {
+      brick.x *= w / (width || w)
+      brick.y *= h / (height || h)
+    }
     width = w
     height = h
     const count = w && h ? Math.max(1, Math.round(props.count * Math.min(1, (w * h) / AREA))) : 0
-    bricks = Array.from({ length: count }, (_, i) => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      near: 0.35 + Math.random() * 0.65,
-      turn: Math.random() * Math.PI,
-      spin: Math.random() - 0.5,
-      lit: i % 4 === 0,
-    }))
+    bricks.length = Math.min(bricks.length, count)
+    while (bricks.length < count)
+      bricks.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        near: 0.35 + Math.random() * 0.65,
+        turn: Math.random() * Math.PI,
+        spin: Math.random() - 0.5,
+        lit: bricks.length % 4 === 0,
+      })
   },
   draw(context, dt) {
     const { color, caretColor } = getComputedStyle(canvas.value!)

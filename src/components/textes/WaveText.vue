@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useOnScreen } from '../../composables/useOnScreen'
 
 /* Une vague passe dans les lettres, à l'arrivée à l'écran puis au survol. Le texte reste lisible tout du long. */
@@ -28,6 +28,11 @@ useOnScreen(root, (visible) => {
   if (!visible || seen) return
   seen = waving.value = true
 })
+// La dernière lettre attendue a pu disparaître
+watch(
+  () => props.text,
+  () => (waving.value = false),
+)
 function onEnd(event: AnimationEvent) {
   const letter = event.target as HTMLElement
   if (Number(letter.dataset.i) === count.value - 1) waving.value = false

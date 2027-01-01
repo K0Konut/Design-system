@@ -55,6 +55,8 @@ function next() {
 }
 ol {
   display: grid;
+  /* Les rangs des cartes ne comptent qu'entre elles, pas avec un en-tête ou un menu */
+  isolation: isolate;
   margin: 0;
   padding: 0;
   list-style: none;

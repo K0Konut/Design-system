@@ -17,6 +17,7 @@ withDefaults(
     <ol>
       <li v-for="(item, i) in items" :key="i">
         <span v-if="i === items.length - 1" aria-current="page">{{ item.label }}</span>
+        <span v-else-if="!item.to && !item.href">{{ item.label }}</span>
         <TextLink v-else :to="item.to" :href="item.href">{{ item.label }}</TextLink>
       </li>
     </ol>

@@ -22,7 +22,8 @@ const end = ref(false)
 const choices = () => [
   ...(list.value?.querySelectorAll<HTMLElement>('[role=menuitem]:not(:disabled)') ?? []),
 ]
-const focusAt = (index: number) => choices().at(index)?.focus()
+// Aucune action possible : la liste elle-même, pour qu'Échap et Tab y répondent
+const focusAt = (index: number) => (choices().at(index) ?? list.value)?.focus()
 
 async function show(focus = 0) {
   open.value = true
@@ -50,16 +51,16 @@ function choose(item: string) {
   hide()
   emit('select', item)
 }
-function onButtonKey(event: KeyboardEvent) {
-  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
-  event.preventDefault()
-  show(event.key === 'ArrowUp' ? -1 : 0)
-}
 function onKey(event: KeyboardEvent) {
+  if (!open.value) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    event.preventDefault()
+    return show(event.key === 'ArrowUp' ? -1 : 0)
+  }
   const all = choices()
   const at = all.indexOf(document.activeElement as HTMLElement)
   if (event.key === 'ArrowDown') focusAt((at + 1) % all.length)
-  else if (event.key === 'ArrowUp') focusAt(at - 1)
+  else if (event.key === 'ArrowUp') focusAt(at < 0 ? -1 : at - 1)
   else if (event.key === 'Home') focusAt(0)
   else if (event.key === 'End') focusAt(-1)
   else if (event.key === 'Escape') hide()
@@ -76,14 +77,13 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside))
 </script>
 
 <template>
-  <div ref="root" class="menu">
+  <div ref="root" class="menu" @keydown="onKey">
     <BaseButton
       :id="`${id}-button`"
       aria-haspopup="menu"
       :aria-expanded="open"
       :aria-controls="open ? id : undefined"
       @click="open ? hide() : show()"
-      @keydown="onButtonKey"
       >{{ label }}<BaseIcon name="chevron-down" :class="{ turned: open }"
     /></BaseButton>
     <div
@@ -92,8 +92,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside))
       ref="list"
       :class="['list', { above, end }]"
       role="menu"
+      tabindex="-1"
       :aria-labelledby="`${id}-button`"
-      @keydown="onKey"
     >
       <button
         v-for="item in props.items"
@@ -135,6 +135,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside))
   border: var(--border-strong) solid var(--color-text);
   border-radius: var(--radius-md);
   background: var(--color-bg);
+  outline: none;
   animation: menu-in var(--duration-fast) var(--ease-out);
 }
 .above {

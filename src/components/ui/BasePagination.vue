@@ -21,12 +21,16 @@ const props = withDefaults(
 )
 const model = defineModel<number>({ required: true })
 
+/** Le total a pu diminuer sous la page en cours */
+const current = computed(() => Math.max(1, Math.min(model.value, props.total)))
+
 /** Numéros affichés ; 0 pour des pages sautées. Une seule page sautée se montre plutôt que de s'abréger */
 const pages = computed(() => {
   const shown: number[] = []
   for (let n = 1; n <= props.total; n++) {
-    const near = Math.abs(n - model.value) <= 1 || n === 1 || n === props.total
-    const alone = (n === 2 && model.value === 4) || (n === props.total - 1 && model.value === n - 2)
+    const near = Math.abs(n - current.value) <= 1 || n === 1 || n === props.total
+    const alone =
+      (n === 2 && current.value === 4) || (n === props.total - 1 && current.value === n - 2)
     if (near || alone) shown.push(n)
     else if (shown.at(-1) !== 0) shown.push(0)
   }
@@ -39,8 +43,8 @@ const pages = computed(() => {
     <button
       type="button"
       :aria-label="previousLabel"
-      :disabled="model <= 1"
-      @click="model = model - 1"
+      :disabled="current <= 1"
+      @click="model = current - 1"
     >
       <BaseIcon name="arrow-left" />
     </button>
@@ -51,7 +55,7 @@ const pages = computed(() => {
           v-if="page"
           type="button"
           :aria-label="`${pageLabel} ${page}`"
-          :aria-current="page === model ? 'page' : undefined"
+          :aria-current="page === current ? 'page' : undefined"
           @click="model = page"
         >
           {{ page }}
@@ -62,8 +66,8 @@ const pages = computed(() => {
     <button
       type="button"
       :aria-label="nextLabel"
-      :disabled="model >= total"
-      @click="model = model + 1"
+      :disabled="current >= total"
+      @click="model = current + 1"
     >
       <BaseIcon name="arrow-right" />
     </button>

@@ -67,6 +67,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 <style scoped>
 .reveal-wall {
   position: relative;
+  isolation: isolate;
   overflow: clip;
 }
 .wall {

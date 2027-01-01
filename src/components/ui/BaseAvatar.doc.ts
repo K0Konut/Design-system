@@ -25,7 +25,13 @@ export default {
   ],
   controls: [
     { key: 'name', label: l('Nom', 'Name'), type: 'text', initial: 'Ada Lovelace' },
-    { key: 'src', label: l('Photo (adresse)', 'Photo (address)'), type: 'text', initial: '' },
+    {
+      key: 'src',
+      label: l('Photo', 'Photo'),
+      type: 'select',
+      initial: '',
+      options: ['', '/favicon.svg', '/og.png'],
+    },
     {
       key: 'size',
       label: l('Taille (px)', 'Size (px)'),

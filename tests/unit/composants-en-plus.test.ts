@@ -4,8 +4,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import CardStack from '../../src/components/animations/CardStack.vue'
 import FlipCard from '../../src/components/animations/FlipCard.vue'
 import BaseNumber from '../../src/components/formulaires/BaseNumber.vue'
+import WaveText from '../../src/components/textes/WaveText.vue'
 import WordRotate from '../../src/components/textes/WordRotate.vue'
 import BaseAvatar from '../../src/components/ui/BaseAvatar.vue'
+import BaseBreadcrumb from '../../src/components/ui/BaseBreadcrumb.vue'
 import BaseMenu from '../../src/components/ui/BaseMenu.vue'
 import BasePagination from '../../src/components/ui/BasePagination.vue'
 
@@ -129,4 +131,57 @@ it('FlipCard et CardStack ne laissent lisible que ce qui se voit', async () => {
     await stack.get('button').trigger('click')
   }
   expect(stack.get('[role=status]').text()).toBe('2 / 3')
+})
+
+it.each([
+  ['borne plus fine que le pas', { max: 2.5, step: 1, modelValue: 2 }, 2],
+  ['dernier cran avant la borne', { min: 0, max: 50, step: 7, modelValue: 49 }, 49],
+  ['pas en notation scientifique', { step: 1e-7, modelValue: 0 }, 1e-7],
+])('BaseNumber, %s', async (_, props, expected) => {
+  const w = mount(BaseNumber, { props: { label: 'Dose', ...props } })
+  await w.findAll('button')[1]!.trigger('click')
+  expect(w.emitted('update:modelValue')?.at(-1)?.[0] ?? props.modelValue).toBe(expected)
+})
+
+it('BaseNumber ramène une saisie dans ses bornes, sans arrondir la borne', async () => {
+  const w = mount(BaseNumber, { props: { label: 'Dose', modelValue: 1, min: 0.25, step: 0.25 } })
+  await w.get('input').setValue('0')
+  await w.get('input').trigger('change')
+  expect(w.emitted('update:modelValue')?.at(-1)).toEqual([0.25])
+})
+
+it('BasePagination revient dans les bornes quand le total diminue', async () => {
+  const w = mount(BasePagination, { props: { modelValue: 9, total: 3 } })
+  expect(w.get('[aria-current]').text()).toBe('3')
+  await w.findAll('button')[0]!.trigger('click')
+  expect(w.emitted('update:modelValue')).toEqual([[2]])
+})
+
+it('BaseMenu se ferme avec Échap même sans action possible', async () => {
+  const w = mount(BaseMenu, {
+    attachTo: document.body,
+    props: { label: 'Actions', items: [{ id: 'a', label: 'Renommer', disabled: true }] },
+  })
+  await w.get('button').trigger('click')
+  await vi.waitFor(() => expect(document.activeElement).toBe(w.get('[role=menu]').element))
+  await w.get('button').trigger('keydown', { key: 'Escape' })
+  expect(w.find('[role=menu]').exists()).toBe(false)
+  w.unmount()
+})
+
+it('BaseBreadcrumb écrit une étape sans adresse en simple texte', () => {
+  const w = mount(BaseBreadcrumb, {
+    props: { items: [{ label: 'Accueil', href: '/' }, { label: 'Rayon' }, { label: 'Page' }] },
+  })
+  expect(w.find('button').exists()).toBe(false)
+  expect(w.findAll('[aria-current]').map((el) => el.text())).toEqual(['Page'])
+})
+
+it('WaveText peut repartir après un changement de texte en pleine vague', async () => {
+  const w = mount(WaveText, { props: { text: 'Une longue vague' } })
+  await vi.waitFor(() => expect(w.find('.waving').exists()).toBe(true))
+  await w.setProps({ text: 'Mur' })
+  expect(w.find('.waving').exists()).toBe(false)
+  await w.trigger('pointerenter')
+  expect(w.find('.waving').exists()).toBe(true)
 })

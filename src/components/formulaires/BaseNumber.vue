@@ -30,13 +30,30 @@ const props = withDefaults(
 const model = defineModel<number>({ required: true })
 const attrs = useAttrs() as FieldAttrs
 
-// 0,1 + 0,2 : garder autant de décimales que le pas ou la valeur, pas plus
-const decimals = (n: number) => String(n).split('.')[1]?.length ?? 0
-function set(value: number, digits = decimals(value)) {
-  model.value = Number(Math.min(props.max, Math.max(props.min, value)).toFixed(digits))
+/** Décimales d'un nombre, « 1e-7 » compris */
+function decimals(n: number) {
+  const [digits = '', power = '0'] = String(n).split('e')
+  return Math.max(0, (digits.split('.')[1]?.length ?? 0) - Number(power))
 }
+/** Le dernier cran avant `max` : au-delà, le navigateur refuserait la valeur */
+const highest = computed(() => {
+  if (!Number.isFinite(props.max)) return props.max
+  const base = Number.isFinite(props.min) ? props.min : 0
+  const steps = Math.floor((props.max - base) / props.step + 1e-9)
+  return Number((base + steps * props.step).toFixed(Math.max(decimals(base), decimals(props.step))))
+})
+function set(value: number) {
+  model.value = Math.min(highest.value, Math.max(props.min, value))
+}
+// 0,1 + 0,2 : garder autant de décimales que le pas ou la valeur, pas plus
 const move = (way: 1 | -1) =>
-  set(model.value + way * props.step, Math.max(decimals(model.value), decimals(props.step)))
+  set(
+    Number(
+      (model.value + way * props.step).toFixed(
+        Math.max(decimals(model.value), decimals(props.step)),
+      ),
+    ),
+  )
 function onChange(event: Event) {
   const input = event.target as HTMLInputElement
   if (!Number.isNaN(input.valueAsNumber)) set(input.valueAsNumber)
@@ -77,7 +94,7 @@ const bound = computed(() => ({
       <button
         type="button"
         :aria-label="`${moreLabel} : ${label}`"
-        :disabled="disabled || model >= max"
+        :disabled="disabled || model >= highest"
         @click="move(1)"
       >
         <BaseIcon name="plus" />
