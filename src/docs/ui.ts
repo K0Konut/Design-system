@@ -61,6 +61,7 @@ export const UI = {
     'This file could not be loaded. Reload the page to try again.',
   ),
   reload: l('Recharger', 'Reload'),
+  install: l('Installation', 'Installation'),
   usage: l('Utilisation', 'Usage'),
   source: l('Source', 'Source'),
 

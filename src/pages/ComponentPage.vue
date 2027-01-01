@@ -14,6 +14,7 @@ import TextLink from '../components/ui/TextLink.vue'
 import { reducedMotion } from '../composables/motion'
 import { useSite } from '../composables/useSite'
 import { ENTRIES, findEntry, initialValues } from '../docs/catalogue'
+import { installCommand } from '../docs/registry'
 import { usageCode } from '../docs/usage'
 
 /* Page d'un composant : même ordre pour tous (docs/04-architecture-contenu-ux.md § 4). La page est recréée à
@@ -74,6 +75,7 @@ const fr = lang.value === 'fr'
       </template>
       <template #code>
         <div class="stack">
+          <CodeBlock :code="installCommand(entry.slug)" :label="t('install')" />
           <CodeBlock :code="usage" :label="t('usage')" />
           <LoadError v-if="!sources" />
           <CodeBlock v-if="code" :code="code" :label="`${t('source')}, src/${entry.file}`" />
@@ -110,16 +112,16 @@ const fr = lang.value === 'fr'
         {{
           lib.typesOnly
             ? fr
-              ? '(facultatif : seuls ses types sont utilisés, le composant marche sans)'
-              : '(optional: only its types are used, the component works without it)'
+              ? '(facultatif : le composant marche sans, mais la vérification des types le demande)'
+              : '(optional: the component works without it, but type checking needs it)'
             : ''
         }}
       </p>
       <p v-if="needs.files.length">
         {{
           fr
-            ? 'Copie aussi ces fichiers, au même endroit dans ton projet :'
-            : 'Copy these files too, to the same place in your project:'
+            ? 'La commande d’installation ajoute aussi ces fichiers. À la main, copie-les au même endroit dans ton projet :'
+            : 'The install command adds these files too. By hand, copy them to the same place in your project:'
         }}
       </p>
       <p v-else>{{ fr ? 'Aucun autre fichier.' : 'No other file.' }}</p>
