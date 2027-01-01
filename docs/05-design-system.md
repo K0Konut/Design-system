@@ -296,3 +296,26 @@ Dix effets dans l'esprit de react-bits et vue-bits, écrits pour KokoDesign (auc
 | Animations réduites | Chaque effet a un état fixe et complet |
 
 Ajouts au socle : `useOnScreen`, icônes `play` et `pause`. Fiches : `inner`, le gabarit placé dans le composant dans le code d'appel.
+
+---
+
+## 13. Vingt briques de plus
+
+Le catalogue passe à 68. Aucune dépendance ajoutée.
+
+| Famille | Ajouts |
+|---|---|
+| Formulaires | `BaseNumber`, `BaseRating`, `BaseFile` |
+| Composants | `BaseMenu`, `BasePagination`, `BaseBreadcrumb`, `BaseAvatar`, `BaseSpinner`, `BaseSkeleton`, `BaseProgress`, `BaseAlert` |
+| Textes animés | `WordRotate`, `MarkerText`, `WaveText` |
+| Animations | `FlipCard`, `BeforeAfter`, `CardStack`, `BrickReveal` |
+| Fonds | `DotField`, `BrickRain` |
+
+| Règle | Détail |
+|---|---|
+| Natif d'abord | La note est un groupe de boutons radio, le dépôt de fichier un vrai champ, « avant/après » un vrai curseur |
+| Ce qui est caché ne se lit pas | `FlipCard` et `CardStack` rendent `inert` les faces et les cartes cachées |
+| Une attente reste visible | En animations réduites, `BaseSpinner` et `BaseSkeleton` gardent un fondu sans déplacement |
+| Pas de variable changeante dans `@keyframes` | Safari garde la première valeur lue (défaut trouvé dans `InfiniteMarquee`) |
+
+Ajouts au socle : `useCanvasLoop` (boucle de dessin des deux nouveaux fonds ; `BrickWall` garde la sienne), icônes `plus`, `minus`, `star`, `upload`, `info` et `alert`.
