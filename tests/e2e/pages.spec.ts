@@ -63,6 +63,19 @@ for (const path of [
   test(`accessibilité de ${path}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(path, { waitUntil: 'networkidle' })
+    // Un bloc v-reveal apparaît en fondu au défilement : invisible, axe l'ignore ; en plein fondu, son contraste
+    // mesuré est faux. On les fait tous apparaître, puis on attend la fin des fondus.
+    for (const block of await page.locator('.reveal').all()) await block.scrollIntoViewIfNeeded()
+    await expect(page.locator('.is-pending')).toHaveCount(0)
+    await expect
+      .poll(() =>
+        page
+          .locator('.reveal')
+          .evaluateAll((blocks) =>
+            blocks.every((block) => getComputedStyle(block).opacity === '1'),
+          ),
+      )
+      .toBe(true)
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations.map((v) => `${v.id} : ${v.nodes[0]?.target}`)).toEqual([])
   })
