@@ -55,7 +55,7 @@ scripts/csp.ts, docker/     configuration Nginx, image
 
 - Le build écrit un fichier `/r/<composant>.json` par brique, depuis le code source (`src/docs/registry.ts`) : rien à tenir à jour à la main.
 - Ni Tailwind ni `components.json` à avoir. Les fichiers identiques sont ignorés ; un fichier modifié n'est remplacé qu'après accord.
-- Limites : les polices (binaires) se copient à la main, et un projet TypeScript sans `vue-router` doit l'installer pour que la vérification des types passe.
+- Limites : les polices (binaires) se copient à la main, et un projet TypeScript sans `vue-router` doit l'installer pour que la vérification des types passe. Avec un préfixe Tailwind dans `components.json`, l'outil renomme les classes des briques : copier à la main.
 
 ## 5. Hébergement
 

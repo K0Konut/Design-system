@@ -39,6 +39,17 @@ ${'</' + 'script>'}
         3.
       </p>
       <CodeBlock :code="installCommand('base-button')" label="Terminal" />
+      <p>Deux cas à connaître :</p>
+      <ul>
+        <li>
+          Sans <code>vue-router</code>, les briques marchent, mais la vérification des types échoue
+          pour celles qui peuvent être un lien. Lance <code>npm install vue-router</code>.
+        </li>
+        <li>
+          Si ton projet utilise déjà shadcn-vue avec un préfixe Tailwind, copie à la main : l’outil
+          ajouterait ce préfixe aux classes, et les briques perdraient leur style.
+        </li>
+      </ul>
       <p>Tu préfères copier à la main ? Suis les quatre étapes.</p>
 
       <h2>1. Copie les styles</h2>
@@ -57,6 +68,17 @@ ${'</' + 'script>'}
         before replacing a file you have changed. Only steps 2 and 3 are then left to do.
       </p>
       <CodeBlock :code="installCommand('base-button')" label="Terminal" />
+      <p>Two cases to know about:</p>
+      <ul>
+        <li>
+          Without <code>vue-router</code>, the bricks work, but type checking fails for those that
+          can be a link. Run <code>npm install vue-router</code>.
+        </li>
+        <li>
+          If your project already uses shadcn-vue with a Tailwind prefix, copy by hand: the tool
+          would add that prefix to the classes, and the bricks would lose their styles.
+        </li>
+      </ul>
       <p>Rather copy by hand? Follow the four steps.</p>
 
       <h2>1. Copy the styles</h2>
