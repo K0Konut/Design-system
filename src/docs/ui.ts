@@ -119,6 +119,11 @@ export const SITE = {
   /** Adresse publique : liens canoniques, sitemap et partage */
   url: 'https://design.costamask.dev',
   portfolio: 'https://costamask.dev',
+  /** Même éditeur et même serveur que le Portfolio : une seule page à tenir à jour */
+  legal: {
+    fr: 'https://www.costamask.dev/fr/mentions-legales',
+    en: 'https://www.costamask.dev/en/legal-notice',
+  },
   github: 'https://github.com/K0Konut/Design-system',
   licence: 'https://github.com/K0Konut/Design-system/blob/main/LICENSE',
 }

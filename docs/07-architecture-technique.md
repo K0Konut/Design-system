@@ -51,7 +51,9 @@ scripts/csp.ts, docker/     configuration Nginx, image
 
 ## 5. Hébergement
 
-Serveur personnel, derrière Nginx Proxy Manager (HTTPS), comme le Portfolio. Adresse pressentie : `design.costamask.dev`.
+Serveur personnel, derrière Nginx Proxy Manager (HTTPS), comme le Portfolio. Adresse : `design.costamask.dev`.
+
+Chaque merge sur `main` relance les vérifications puis publie l'image sur GHCR (`.github/workflows/deploiement.yml`). Le serveur vient la chercher lui-même (`docker/compose.yml`) : GitHub n'y a aucun accès.
 
 - Image Docker en deux étapes : Node construit le site, Nginx ne sert que des fichiers.
 - `/` redirige vers `/fr` ou `/en` selon la langue du navigateur.
@@ -69,10 +71,10 @@ Aucune donnée, aucun compte, aucun cookie, aucune requête vers un tiers.
 
 | Sujet | État |
 |---|---|
-| Mentions légales | Informations à fournir (éditeur, contact, hébergeur). **Bloque la mise en ligne** |
-| Adresse définitive | À confirmer |
-| Tests Playwright dans le dépôt | Nouvelle dépendance de développement à ajouter |
-| Intégration continue, publication de l'image | À faire sur le modèle du Portfolio |
+| Mentions légales | Fait : le pied de page renvoie à celles du Portfolio |
+| Tests Playwright, intégration continue, publication de l'image | Fait |
+| Serveur | Installer `docker/compose.yml`, la tâche cron et l'hôte dans Nginx Proxy Manager |
+| Vrai téléphone, vrai Safari | À essayer |
 
 ## 8. Risques
 

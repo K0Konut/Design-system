@@ -45,3 +45,4 @@
 | 2026-12-30 | Hébergement sur le modèle du Portfolio (Nginx, image Docker, CSP) | Un seul fonctionnement à connaître sur le serveur |
 | 2026-12-31 | Playwright et axe ajoutés en dépendances de développement ; parcours testés dans Chromium, Firefox et WebKit | Prévu par l’architecture (§ 7) ; WebKit a déjà montré un bandeau immobile dans `InfiniteMarquee` |
 | 2027-01-01 | Vingt briques ajoutées (68 composants) | Demande d’un catalogue plus fourni ; écrites maison, sans dépendance |
+| 2027-01-01 | Mentions légales : lien vers celles du Portfolio, à la place d’une page propre | Même éditeur et même serveur ; aucune donnée personnelle recopiée dans un dépôt public |

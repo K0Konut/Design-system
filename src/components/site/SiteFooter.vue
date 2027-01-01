@@ -21,6 +21,11 @@ const { lang, t } = useSite()
           lang === 'fr' ? 'Licence MIT' : 'MIT license'
         }}</TextLink>
       </li>
+      <li>
+        <TextLink :href="SITE.legal[lang]" :new-tab-label="t('newTab')">{{
+          lang === 'fr' ? 'Mentions légales' : 'Legal notice'
+        }}</TextLink>
+      </li>
     </ul>
   </footer>
 </template>
@@ -43,7 +48,8 @@ ul {
 }
 ul {
   display: flex;
-  gap: var(--space-5);
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
   padding: 0;
   list-style: none;
 }
