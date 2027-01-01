@@ -22,7 +22,7 @@ test('trouver un composant, le régler et copier son code', async ({ page, brows
 
   await page.getByRole('tab', { name: 'Aperçu' }).press('ArrowRight')
   await expect(page.getByRole('tab', { name: 'Code' })).toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('pre').first()).toContainText('Salut &lt;b>')
+  await expect(page.getByLabel('Utilisation', { exact: true })).toContainText('Salut &lt;b>')
   // Seul Chromium laisse un test lire le presse-papiers
   if (browserName !== 'chromium') return
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])

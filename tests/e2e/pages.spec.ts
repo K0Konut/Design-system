@@ -101,3 +101,15 @@ test.describe('sans JavaScript', () => {
     await expect(page.getByText('--space-4')).toBeVisible()
   })
 })
+
+test('chaque fiche donne une commande dont le fichier existe', async ({ page, request }) => {
+  const slugs = PAGES.flatMap((path) => /^\/fr\/composants\/(.+)$/.exec(path)?.[1] ?? [])
+  for (const slug of slugs) {
+    const response = await request.get(`/r/${slug}.json`)
+    expect(response.headers()['content-type'], slug).toContain('application/json')
+    expect((await response.json()).name).toBe(slug)
+  }
+  await page.goto('/fr/composants/base-menu')
+  await page.getByRole('tab', { name: 'Code' }).click()
+  await expect(page.getByText(/^npx shadcn-vue@latest add .+\/r\/base-menu\.json$/)).toBeVisible()
+})

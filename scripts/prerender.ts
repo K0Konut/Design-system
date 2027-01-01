@@ -3,7 +3,7 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 
 type Server = typeof import('../src/entry-server.ts')
-const { DEMOS, NOT_FOUND, PAGES, render, SITE } = (await import(
+const { DEMOS, NOT_FOUND, PAGES, registry, render, SITE } = (await import(
   new URL('../node_modules/.tmp/ssr/entry-server.js', import.meta.url).href
 )) as Server
 
@@ -54,6 +54,9 @@ for (const path of [...PAGES, ...NOT_FOUND]) await page(path)
 const shell = swap(template, '</head>', `${NOINDEX}\n  </head>`)
 for (const path of DEMOS) await write(`${path}/index.html`, shell)
 
+const items = await registry()
+for (const item of items) await write(`r/${item.name}.json`, JSON.stringify(item))
+
 await write(
   'sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>
@@ -64,4 +67,6 @@ ${PAGES.map((path) => `  <url><loc>${SITE.url}${path}</loc></url>`).join('\n')}
 )
 await write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`)
 await rm(new URL('.vite', dist), { recursive: true })
-console.log(`${PAGES.length} pages pré-rendues, ${DEMOS.length} démos`)
+console.log(
+  `${PAGES.length} pages pré-rendues, ${DEMOS.length} démos, ${items.length} briques installables`,
+)

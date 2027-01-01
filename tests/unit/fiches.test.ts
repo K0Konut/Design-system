@@ -5,6 +5,7 @@ import { compileTemplate, parse } from 'vue/compiler-sfc'
 import { ENTRIES, initialValues, loadDemo, propsOf } from '../../src/docs/catalogue'
 import type { Lang, Localized } from '../../src/docs/fiche'
 import { list } from '../../src/docs/samples'
+import { registryItem } from '../../src/docs/registry'
 import { dependencies, parseImports, source } from '../../src/docs/sources'
 import { literal, usageCode } from '../../src/docs/usage'
 import { vReveal } from '../../src/directives/reveal'
@@ -182,4 +183,20 @@ const value = ref(true)
 
 it('retire les noms en double d’une liste : ils servent de clés', () => {
   expect(list('Vue, Nuxt, , Vue')).toEqual(['Vue', 'Nuxt'])
+})
+
+it('l’installation apporte la brique, ses fichiers, les styles et les seules bibliothèques utiles', async () => {
+  const item = async (slug: string) => registryItem(ENTRIES.find((entry) => entry.slug === slug)!)
+  const menu = await item('base-button')
+  expect(menu.files.map((file) => file.target)).toEqual(
+    expect.arrayContaining([
+      '~/src/styles/tokens.css',
+      '~/src/styles/base.css',
+      '~/src/components/ui/BaseButton.vue',
+      '~/src/components/ui/icons.ts',
+    ]),
+  )
+  // vue-router : types seulement
+  expect(menu.dependencies).toEqual([])
+  expect((await item('scroll-parallax')).dependencies).toEqual(['gsap'])
 })
