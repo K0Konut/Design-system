@@ -117,3 +117,67 @@ test('un fichier choisi s’affiche à la place de la consigne', async ({ page }
   await expect(page.getByText('mur.pdf')).toBeVisible()
   await expect(page.getByText('Dépose un fichier ici')).toBeHidden()
 })
+
+test('chercher un composant, l’ouvrir et retrouver sa recherche', async ({ page }) => {
+  await page.goto('/fr/composants')
+  const list = page.getByRole('main').getByRole('listitem')
+  const total = await list.count()
+  await page.getByLabel('Chercher un composant').fill('carte')
+  await page.getByLabel('Animations', { exact: true }).check()
+  await expect(page.getByRole('status')).toHaveText(/^\d briques trouvées$/)
+  expect(await list.count()).toBeLessThan(10)
+  await expect(page).toHaveURL('/fr/composants?q=carte&family=animations')
+
+  await page.getByRole('link', { name: /^FlipCard/ }).click()
+  await expect(page).toHaveURL('/fr/composants/flip-card')
+  await page.goBack()
+  await expect(page.getByLabel('Chercher un composant')).toHaveValue('carte')
+  await expect(page.getByLabel('Animations', { exact: true })).toBeChecked()
+
+  await page.getByLabel('Chercher un composant').fill('zzz')
+  await expect(page.getByRole('status')).toContainText('Aucune brique')
+  await page.getByRole('button', { name: 'Tout afficher' }).click()
+  await expect(page.getByLabel('Chercher un composant')).toBeFocused()
+  await expect(list).toHaveCount(total)
+  await expect(page).toHaveURL('/fr/composants')
+
+  // Une adresse partagée garde sa recherche
+  await page.goto('/en/components?q=loader')
+  await expect(page.getByRole('status')).toHaveText('2 bricks found')
+})
+
+test('une recherche ouverte aussitôt tapée n’est pas perdue', async ({ page }) => {
+  await page.goto('/fr/composants', { waitUntil: 'networkidle' })
+  // Une fiche lente à charger
+  await page.route('**/assets/ComponentPage*.js', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    await route.continue()
+  })
+  await page.getByLabel('Chercher un composant').fill('flip')
+  await page.getByRole('link', { name: /^FlipCard/ }).click()
+  await expect(page).toHaveURL('/fr/composants/flip-card')
+  await page.goBack()
+  await expect(page.getByLabel('Chercher un composant')).toHaveValue('flip')
+  await expect(page.getByRole('status')).toHaveText('1 brique trouvée')
+})
+
+test('un texte tapé avant l’arrivée du JavaScript est gardé', async ({ page }) => {
+  let release = () => {}
+  const ready = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/assets/*.js', async (route) => {
+    await ready
+    await route.continue()
+  })
+  await page.goto('/fr/composants', { waitUntil: 'commit' })
+  await page.getByLabel('Chercher un composant').fill('flip')
+  release()
+  await expect(page.getByRole('status')).toHaveText('1 brique trouvée')
+  await expect(page.getByLabel('Chercher un composant')).toHaveValue('flip')
+})
+
+test('le lien de la page en cours ramène en haut', async ({ page }) => {
+  await page.goto('/fr/composants', { waitUntil: 'networkidle' })
+  await page.evaluate(() => scrollTo(0, 1500))
+  await page.getByRole('banner').getByRole('link', { name: 'Composants' }).click()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+})

@@ -15,6 +15,15 @@ export const UI = {
   composants: l('Composants', 'Components'),
   notFound: l('Page introuvable', 'Page not found'),
 
+  search: l('Chercher un composant', 'Search components'),
+  searchExample: l('menu, carte, chargement…', 'menu, card, loading…'),
+  family: l('Famille', 'Family'),
+  allFamilies: l('Toutes', 'All'),
+  brick: l('brique trouvée', 'brick found'),
+  bricks: l('briques trouvées', 'bricks found'),
+  noBrick: l('Aucune brique trouvée. Essaie un mot plus court.', 'No brick found. Try a shorter word.'),
+  showAll: l('Tout afficher', 'Show all'),
+
   skip: l('Aller au contenu', 'Skip to content'),
   mainNav: l('Principale', 'Main'),
   docNav: l('Documentation', 'Documentation'),

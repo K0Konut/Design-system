@@ -85,6 +85,8 @@ Même convention que le Portfolio : une langue par préfixe, `hreflang` sur chaq
 
 Titre, une phrase (« 26 briques Vue, prêtes à copier. »), puis une section par famille : nom de la famille, une ligne qui la décrit, la liste de ses composants (nom + phrase d'usage). Pas de vignettes animées : 26 démos en même temps alourdiraient la page.
 
+Au-dessus de la liste, une recherche et un choix de famille la réduisent au fur et à mesure. La recherche lit le nom, la phrase d'usage dans les deux langues, la famille et quelques synonymes (`src/docs/search.ts`). Elle est gardée dans l'adresse (`?q=carte&family=animations`) : on la partage, et on la retrouve en revenant d'une fiche.
+
 ### Page d'un composant
 
 Ordre fixe, le même pour les 26 (valeur « Rigoureux ») :
