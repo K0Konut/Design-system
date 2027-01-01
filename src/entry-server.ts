@@ -2,6 +2,7 @@ import { renderToString } from 'vue/server-renderer'
 import { createMemoryHistory } from 'vue-router'
 import { createSite } from './app'
 import { ENTRIES } from './docs/catalogue'
+import { registryItem } from './docs/registry'
 import { SITE } from './docs/ui'
 import { headOf, tagsOf } from './router/head'
 import { LANGS, type PageName, PATHS, pathTo } from './router/pages'
@@ -19,6 +20,9 @@ export const NOT_FOUND = LANGS.map((lang) => `/${lang}/404`)
 export const DEMOS = LANGS.flatMap((lang) =>
   ENTRIES.map((entry) => `/apercu/${lang}/${entry.slug}`),
 )
+
+/** Fichiers d'installation, un par brique */
+export const registry = () => Promise.all(ENTRIES.map(registryItem))
 
 export async function render(path: string) {
   const { app, router } = createSite(createMemoryHistory(), true)

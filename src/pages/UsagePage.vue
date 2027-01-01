@@ -3,6 +3,7 @@ import CodeBlock from '../components/site/CodeBlock.vue'
 import SourceFile from '../components/site/SourceFile.vue'
 import TextLink from '../components/ui/TextLink.vue'
 import { useSite } from '../composables/useSite'
+import { installCommand } from '../docs/registry'
 
 const { lang, to } = useSite()
 
@@ -30,7 +31,15 @@ ${'</' + 'script>'}
   <article class="prose">
     <template v-if="lang === 'fr'">
       <h1 class="display">Utiliser un composant</h1>
-      <p class="lead">Une préparation à faire une seule fois, puis un copier-coller par brique.</p>
+      <p class="lead">Une préparation à faire une seule fois, puis une commande par brique.</p>
+      <p>
+        À lancer à la racine d’un projet Vue avec TypeScript. Chaque fiche donne la commande de sa
+        brique, onglet Code. Elle ajoute la brique, les styles et tout ce dont elle a besoin, et
+        demande avant de remplacer un fichier que tu as modifié. Il te reste alors les étapes 2 et
+        3.
+      </p>
+      <CodeBlock :code="installCommand('base-button')" label="Terminal" />
+      <p>Tu préfères copier à la main ? Suis les quatre étapes.</p>
 
       <h2>1. Copie les styles</h2>
       <p>
@@ -41,7 +50,14 @@ ${'</' + 'script>'}
     </template>
     <template v-else>
       <h1 class="display">Use a component</h1>
-      <p class="lead">Set up once, then copy and paste each brick.</p>
+      <p class="lead">Set up once, then run one command per brick.</p>
+      <p>
+        Run it at the root of a Vue project with TypeScript. Each component page gives its own
+        command, in the Code tab. It adds the brick, the styles and everything it needs, and asks
+        before replacing a file you have changed. Only steps 2 and 3 are then left to do.
+      </p>
+      <CodeBlock :code="installCommand('base-button')" label="Terminal" />
+      <p>Rather copy by hand? Follow the four steps.</p>
 
       <h2>1. Copy the styles</h2>
       <p>
