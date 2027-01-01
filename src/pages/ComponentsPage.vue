@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeMount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BaseInput from '../components/formulaires/BaseInput.vue'
 import BaseRadio from '../components/formulaires/BaseRadio.vue'
@@ -26,24 +26,32 @@ const families = computed(() => [
 
 /* La recherche vit aussi dans l'adresse : elle se partage, et se retrouve en revenant d'une fiche. Elle n'est lue
    qu'une fois la page montée, car le HTML pré-rendu montre tout le catalogue. */
-function read() {
-  query.value = String(route.query.q ?? '')
-  family.value = FAMILIES.find((id) => id === route.query.family) ?? ''
-}
-onMounted(read)
-watch(() => route.query, read)
-
-// Après une pause : Safari limite le nombre de changements d'adresse
-let timer: ReturnType<typeof setTimeout> | undefined
-watch([query, family], ([q, f]) => {
-  clearTimeout(timer)
-  timer = setTimeout(
-    () =>
-      router.replace({ query: { q: q || undefined, family: f || undefined }, hash: route.hash }),
-    300,
-  )
+const saved = () => ({
+  q: String(route.query.q ?? ''),
+  family: FAMILIES.find((id) => id === route.query.family) ?? '',
 })
-onBeforeUnmount(() => clearTimeout(timer))
+function read() {
+  ;({ q: query.value, family: family.value } = saved())
+}
+// Ce que le visiteur a saisi dans le HTML pré-rendu, avant que Vue ne reprenne les champs
+const typed = { q: '', family: '' }
+onBeforeMount(() => {
+  const value = (selector: string) =>
+    document.querySelector<HTMLInputElement>(`form[role='search'] ${selector}`)?.value ?? ''
+  typed.q = value("[type='search']")
+  typed.family = value(':checked')
+})
+onMounted(() => {
+  read()
+  query.value ||= typed.q
+  family.value ||= typed.family
+})
+watch(() => route.query, read)
+watch([query, family], ([q, f]) => {
+  const { q: savedQ, family: savedFamily } = saved()
+  if (q === savedQ && f === savedFamily) return
+  router.replace({ query: { q: q || undefined, family: f || undefined }, hash: route.hash })
+})
 
 const field = ref<HTMLElement>()
 function reset() {
