@@ -51,6 +51,8 @@ export function createSiteRouter(history: RouterHistory) {
       if (saved) return saved
       // Page pré-rendue déjà défilée, par le visiteur ou par son ancre, avant l'arrivée du JavaScript
       if (!from.matched.length && scrollY) return false
+      // Seule la recherche a changé dans l'adresse
+      if (to.path === from.path && to.hash === from.hash) return false
       if (!to.hash) return { top: 0 }
       const { scrollPaddingTop } = getComputedStyle(document.documentElement)
       return { el: to.hash, top: parseFloat(scrollPaddingTop) || 0 }
