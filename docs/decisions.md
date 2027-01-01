@@ -47,3 +47,4 @@
 | 2027-01-01 | Vingt briques ajoutées (68 composants) | Demande d’un catalogue plus fourni ; écrites maison, sans dépendance |
 | 2027-01-01 | Mentions légales : lien vers celles du Portfolio, à la place d’une page propre | Même éditeur et même serveur ; aucune donnée personnelle recopiée dans un dépôt public |
 | 2027-01-01 | Installation par commande au format shadcn-vue, pas de paquet npm | Garde la promesse « prêtes à copier » ; prévu par le PRD comme évolution ; aucun paquet à publier |
+| 2027-01-01 | Recherche et filtre par famille sur l’index, à la place de filtres par tag | 68 briques à parcourir ; les familles existent déjà, des tags seraient à tenir à jour |
