@@ -33,6 +33,23 @@ for (const lang of ['fr', 'en'])
     expect(errors).toEqual([])
   })
 
+test('chaque démo s’affiche sans erreur', async ({ page }) => {
+  test.setTimeout(120_000)
+  const slugs = PAGES.flatMap((path) => /^\/fr\/composants\/(.+)$/.exec(path)?.[1] ?? [])
+  expect(slugs.length).toBeGreaterThan(60)
+  let current = ''
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(`${current} ${error.message}`))
+  page.on('console', (message) => {
+    if (/Content.Security.Policy/i.test(message.text())) errors.push(`${current} ${message.text()}`)
+  })
+  for (current of slugs) {
+    await page.goto(`/apercu/fr/${current}`)
+    await expect(page.locator('.demo > div > *').first(), current).toBeAttached()
+  }
+  expect(errors).toEqual([])
+})
+
 for (const path of [
   '/fr',
   '/fr/composants',
